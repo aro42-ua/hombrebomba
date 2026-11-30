@@ -1,9 +1,9 @@
-#include <PantallaUnJugadorState.hpp>
-#include <MainGameState.hpp>
-#include <MenuState.hpp>
-#include <StateMachine.hpp>
-#include <Niveles.hpp>
-#include <Constantes.hpp>
+#include <game/PantallaUnJugadorState.hpp>
+#include <game/MainGameState.hpp>
+#include <game/MenuState.hpp>
+#include <core/StateMachine.hpp>
+#include <game/Niveles.hpp>
+#include <game/Constantes.hpp>
 #include <memory>
 
 extern "C" {

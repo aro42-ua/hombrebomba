@@ -10,8 +10,8 @@
 // El gestor no sabe nada de bombas ni de jugadores: MainGameState le pasa las
 // celdas en llamas y le pregunta qué hay en la celda de cada jugador.
 // ---------------------------------------------------------------------------
-#include <Tablero.hpp>
-#include <Constantes.hpp>
+#include <board/Tablero.hpp>
+#include <game/Constantes.hpp>
 #include <vector>
 
 enum class TipoPowerUp {

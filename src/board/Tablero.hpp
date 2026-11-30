@@ -13,7 +13,7 @@
 //   - Para pasar de un mundo a otro usa SIEMPRE celdaAPixel / pixelACelda.
 // ---------------------------------------------------------------------------
 #include <vector>
-#include <Constantes.hpp>
+#include <game/Constantes.hpp>
 
 extern "C" {
     #include <raylib.h>

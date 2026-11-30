@@ -1,4 +1,4 @@
-#include <ResultadoPartida.hpp>
+#include <game/ResultadoPartida.hpp>
 
 ResultadoPartida calcularResultadoPartida(
     bool jugador1Vivo,

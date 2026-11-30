@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------------------
 // IAEnemigo.cpp — Inteligencia de los enemigos
 // ---------------------------------------------------------------------------
-#include <IAEnemigo.hpp>
-#include <Constantes.hpp>
+#include <ai/IAEnemigo.hpp>
+#include <game/Constantes.hpp>
 #include <queue>
 
 // ===========================================================================

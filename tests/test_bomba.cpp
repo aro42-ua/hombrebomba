@@ -1,4 +1,4 @@
-#include <Bomba.hpp>
+#include <entities/Bomba.hpp>
 #include <iostream>
 
 static bool contiene(const std::vector<Celda>& celdas, int col, int fila)

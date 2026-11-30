@@ -1,4 +1,4 @@
-#include <StateMachine.hpp>
+#include <core/StateMachine.hpp>
 #include <iostream>
 
 StateMachine::StateMachine()

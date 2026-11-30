@@ -1,6 +1,6 @@
-#include <StateMachine.hpp>
-#include <MenuState.hpp>
-#include <Constantes.hpp>
+#include <core/StateMachine.hpp>
+#include <game/MenuState.hpp>
+#include <game/Constantes.hpp>
 #include <memory>
 #include <chrono>
 #include <ctime>

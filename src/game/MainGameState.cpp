@@ -1,10 +1,10 @@
-#include <MainGameState.hpp>
+#include <game/MainGameState.hpp>
 #include <iostream>
-#include <GameOverState.hpp>
-#include <StateMachine.hpp>
+#include <game/GameOverState.hpp>
+#include <core/StateMachine.hpp>
 #include <memory>
-#include <ResultadoPartida.hpp>
-#include <PantallaUnJugadorState.hpp>
+#include <game/ResultadoPartida.hpp>
+#include <game/PantallaUnJugadorState.hpp>
 #include <cstdlib>
 #include <random>
 

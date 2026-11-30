@@ -1,14 +1,14 @@
 #pragma once
-#include <GameState.hpp>
-#include <Tablero.hpp>
+#include <core/GameState.hpp>
+#include <board/Tablero.hpp>
 #include <ctime>
-#include <Jugador.hpp>
-#include <Bomba.hpp>
-#include <PowerUp.hpp>
-#include <Enemigo.hpp>
-#include <IAEnemigo.hpp>
-#include <Niveles.hpp>
-#include <PantallaUnJugadorState.hpp>
+#include <entities/Jugador.hpp>
+#include <entities/Bomba.hpp>
+#include <entities/PowerUp.hpp>
+#include <entities/Enemigo.hpp>
+#include <ai/IAEnemigo.hpp>
+#include <game/Niveles.hpp>
+#include <game/PantallaUnJugadorState.hpp>
 #include <vector>
 
 // Datos de una partida del modo un jugador: en qué nivel está y cuántas

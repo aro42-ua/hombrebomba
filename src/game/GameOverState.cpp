@@ -1,7 +1,7 @@
-#include <GameOverState.hpp>
-#include <MainGameState.hpp>
-#include <StateMachine.hpp>
-#include <Constantes.hpp>
+#include <game/GameOverState.hpp>
+#include <game/MainGameState.hpp>
+#include <core/StateMachine.hpp>
+#include <game/Constantes.hpp>
 #include <memory>
 
 extern "C" {

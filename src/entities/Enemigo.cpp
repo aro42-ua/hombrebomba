@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------------------
 // Enemigo.cpp — Enemigos
 // ---------------------------------------------------------------------------
-#include <Enemigo.hpp>
-#include <Constantes.hpp>
+#include <entities/Enemigo.hpp>
+#include <game/Constantes.hpp>
 #include <cmath>
 
 Enemigo::Enemigo(TipoEnemigo tipo, Celda inicio, unsigned int semilla)

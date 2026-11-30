@@ -13,9 +13,9 @@
 //
 // Devuelve 0 si todas las pruebas pasan y 1 si alguna falla.
 // ---------------------------------------------------------------------------
-#include <Enemigo.hpp>
-#include <IAEnemigo.hpp>
-#include <Tablero.hpp>
+#include <entities/Enemigo.hpp>
+#include <ai/IAEnemigo.hpp>
+#include <board/Tablero.hpp>
 #include <cstdlib>
 #include <iostream>
 #include <string>

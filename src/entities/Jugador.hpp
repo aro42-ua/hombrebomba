@@ -1,8 +1,8 @@
 #pragma once
-#include <Constantes.hpp>
+#include <game/Constantes.hpp>
 #include <vector>
-#include <Tablero.hpp>
-#include <PowerUp.hpp>
+#include <board/Tablero.hpp>
+#include <entities/PowerUp.hpp>
 
 extern "C" {
     #include <raylib.h>

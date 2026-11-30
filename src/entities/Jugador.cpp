@@ -1,5 +1,5 @@
-#include <Jugador.hpp>
-#include <Tablero.hpp>
+#include <entities/Jugador.hpp>
+#include <board/Tablero.hpp>
 
 Jugador::Jugador(Vector2 posInicial, float vel, int arriba, int abajo, int izquierda, int derecha, Color colorJugador)
     : posicion(posInicial),
