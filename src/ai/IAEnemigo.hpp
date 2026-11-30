@@ -12,7 +12,7 @@
 // Enemigo.cpp usa estas piezas para mover a cada enemigo. El diseño está
 // explicado en docs/ia-enemigos.md.
 // ---------------------------------------------------------------------------
-#include <Tablero.hpp>
+#include <board/Tablero.hpp>
 #include <functional>
 #include <vector>
 

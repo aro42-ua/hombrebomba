@@ -4,11 +4,11 @@
 // Generación del tablero, consultas, colisiones con el escenario y dibujo.
 // Las decisiones de diseño están explicadas en docs/parte1-escenario.md.
 // ---------------------------------------------------------------------------
-#include <Tablero.hpp>
+#include <board/Tablero.hpp>
 #include <cmath>    // std::floor
 #include <cstdlib>  // std::abs
-#include <Jugador.hpp>
-#include <Bomba.hpp>
+#include <entities/Jugador.hpp>
+#include <entities/Bomba.hpp>
 
 // Colores del escenario (figuras elementales, sin sprites en el Hito 1)
 static const Color COLOR_SUELO        = {  46, 125,  79, 255 };

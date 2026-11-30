@@ -13,7 +13,7 @@
 //
 // Devuelve 0 si todas las pruebas pasan y 1 si alguna falla.
 // ---------------------------------------------------------------------------
-#include <Tablero.hpp>
+#include <board/Tablero.hpp>
 #include <iostream>
 #include <string>
 

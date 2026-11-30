@@ -1,6 +1,6 @@
 #pragma once
-#include <Tablero.hpp>
-#include <Constantes.hpp>
+#include <board/Tablero.hpp>
+#include <game/Constantes.hpp>
 #include <vector>
 
 class Bomba {

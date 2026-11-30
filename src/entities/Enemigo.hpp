@@ -14,8 +14,8 @@
 //   Perseguidor  más rápido: huye de las bombas, persigue al jugador que
 //                tenga cerca y, si no ve a nadie, pasea evitando el peligro.
 // ---------------------------------------------------------------------------
-#include <IAEnemigo.hpp>
-#include <Tablero.hpp>
+#include <ai/IAEnemigo.hpp>
+#include <board/Tablero.hpp>
 #include <random>
 #include <vector>
 

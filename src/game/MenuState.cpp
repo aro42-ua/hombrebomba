@@ -1,8 +1,8 @@
-#include <MenuState.hpp>
-#include <MainGameState.hpp>
-#include <StateMachine.hpp>
-#include <Constantes.hpp>
-#include <Niveles.hpp>
+#include <game/MenuState.hpp>
+#include <game/MainGameState.hpp>
+#include <core/StateMachine.hpp>
+#include <game/Constantes.hpp>
+#include <game/Niveles.hpp>
 #include <memory>
 
 extern "C" {

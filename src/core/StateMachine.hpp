@@ -1,5 +1,5 @@
 #pragma once
-#include <GameState.hpp>
+#include <core/GameState.hpp>
 #include <stack>
 #include <memory>
 #include <unordered_map>

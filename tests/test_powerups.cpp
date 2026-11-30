@@ -13,10 +13,10 @@
 //
 // Devuelve 0 si todas las pruebas pasan y 1 si alguna falla.
 // ---------------------------------------------------------------------------
-#include <PowerUp.hpp>
-#include <Jugador.hpp>
-#include <Bomba.hpp>
-#include <Tablero.hpp>
+#include <entities/PowerUp.hpp>
+#include <entities/Jugador.hpp>
+#include <entities/Bomba.hpp>
+#include <board/Tablero.hpp>
 #include <iostream>
 #include <string>
 

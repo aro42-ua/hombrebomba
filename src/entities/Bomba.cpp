@@ -1,5 +1,5 @@
-#include <Bomba.hpp>
-#include <Constantes.hpp>
+#include <entities/Bomba.hpp>
+#include <game/Constantes.hpp>
 
 Bomba::Bomba(Celda posicion, int alcance) : posicion(posicion), alcance(alcance) {}
 

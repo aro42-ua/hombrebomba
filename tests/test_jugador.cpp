@@ -1,5 +1,5 @@
-#include <Jugador.hpp>
-#include <Tablero.hpp>
+#include <entities/Jugador.hpp>
+#include <board/Tablero.hpp>
 #include <iostream>
 #include <string>
 

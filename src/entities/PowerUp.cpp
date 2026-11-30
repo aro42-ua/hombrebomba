@@ -4,7 +4,7 @@
 // Reparto, aparición, recogida y dibujo. Las decisiones están explicadas en
 // docs/powerups.md.
 // ---------------------------------------------------------------------------
-#include <PowerUp.hpp>
+#include <entities/PowerUp.hpp>
 #include <random>
 
 // Margen para no confundir la explosión que destapa el power-up con una

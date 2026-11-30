@@ -4,7 +4,7 @@
 // La dificultad sube de un nivel a otro: más enemigos, más perseguidores y
 // menos espacio libre. Los power-ups también aumentan para compensar.
 // ---------------------------------------------------------------------------
-#include <Niveles.hpp>
+#include <game/Niveles.hpp>
 
 namespace {
 

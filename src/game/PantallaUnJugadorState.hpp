@@ -11,7 +11,7 @@
 //                  RETROCESO: vuelve al menú
 //   Victoria       ENTER: vuelve al menú (se han superado todos los niveles)
 // ---------------------------------------------------------------------------
-#include <GameState.hpp>
+#include <core/GameState.hpp>
 
 enum class TipoPantallaUnJugador {
     NivelSuperado,

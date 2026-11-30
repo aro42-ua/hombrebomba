@@ -12,8 +12,8 @@
 // Tablero::cargar convierte el mapa en celdas; inicioJugador y
 // enemigosDelNivel sacan del mismo mapa dónde empieza cada uno.
 // ---------------------------------------------------------------------------
-#include <Tablero.hpp>
-#include <Enemigo.hpp>
+#include <board/Tablero.hpp>
+#include <entities/Enemigo.hpp>
 #include <vector>
 
 constexpr int NUM_NIVELES = 5;
