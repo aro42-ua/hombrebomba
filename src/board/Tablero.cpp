@@ -9,13 +9,134 @@
 #include <cstdlib>  // std::abs
 #include <entities/Jugador.hpp>
 #include <entities/Bomba.hpp>
+#include <graphics/TextureManager.hpp>
 
-// Colores del escenario (figuras elementales, sin sprites en el Hito 1)
-static const Color COLOR_SUELO        = {  46, 125,  79, 255 };
-static const Color COLOR_MURO         = {  74,  85,  80, 255 };
-static const Color COLOR_MURO_BORDE   = {  48,  56,  52, 255 };
-static const Color COLOR_BLOQUE       = { 183, 119,  58, 255 };
-static const Color COLOR_BLOQUE_BORDE = { 120,  72,  30, 255 };
+// ---------------------------------------------------------------------------
+// Constantes internas y dibujado de texturas
+// ---------------------------------------------------------------------------
+
+namespace {
+
+    constexpr int TAM_TILE_ATLAS = 60;
+    constexpr int COLUMNAS_ATLAS = 4;
+
+    constexpr int POSICIONES_ATLAS[] = {
+        1, 64, 126, 189
+    };
+
+    Rectangle obtenerRegionAtlas(int indice) {
+
+        int col = indice % COLUMNAS_ATLAS;
+        int fila = indice / COLUMNAS_ATLAS;
+
+        return {
+            static_cast<float>(POSICIONES_ATLAS[col]),
+            static_cast<float>(POSICIONES_ATLAS[fila]),
+            static_cast<float>(TAM_TILE_ATLAS),
+            static_cast<float>(TAM_TILE_ATLAS)
+        };
+    }
+
+    int obtenerVarianteSuelo(int col, int fila, unsigned int semilla) {
+
+        unsigned int valor = semilla ^ (col * 73856093u) ^ (fila * 19349663u);
+
+        valor ^= valor >> 13;
+
+        return 1 + valor % 8;
+    }
+
+    int obtenerTexturaMuro(bool arriba, bool derecha, bool abajo, bool izquierda) {
+
+        int mascara = 0;
+
+        if (arriba)    mascara |= 1;
+        if (derecha)   mascara |= 2;
+        if (abajo)     mascara |= 4;
+        if (izquierda) mascara |= 8;
+
+        constexpr int texturas[] = {
+            -1, -1, -1, 12,
+            -1, 15, 10, -1,
+            -1, 13, 14, -1,
+            11, -1, -1,  9
+        };
+
+        return texturas[mascara];
+    }
+
+    void dibujarMuro(const Texture2D& textura, Rectangle destino, bool arriba, bool derecha,bool abajo, bool izquierda) {
+
+        int tile = obtenerTexturaMuro(
+            arriba, derecha, abajo, izquierda
+        );
+
+        if (tile != -1) {
+
+            DrawTexturePro(
+                textura,
+                obtenerRegionAtlas(tile),
+                destino,
+                { 0.0f, 0.0f },
+                0.0f,
+                WHITE
+            );
+
+            return;
+        }
+
+        // Combinaciones que no existen directamente en el atlas.
+        const bool horizontales[] = { arriba, abajo };
+        const bool verticales[] = { izquierda, derecha };
+
+        const int esquinasVacias[2][2] = {
+            { 10, 11 },
+            { 12, 13 }
+        };
+
+        for (int y = 0; y < 2; y++) {
+            for (int x = 0; x < 2; x++) {
+
+                bool horizontal = horizontales[y];
+                bool vertical = verticales[x];
+
+                int region;
+
+                if (horizontal && vertical)
+                    region = 9;
+                else if (horizontal)
+                    region = 15;
+                else if (vertical)
+                    region = 14;
+                else
+                    region = esquinasVacias[y][x];
+
+                Rectangle origen = obtenerRegionAtlas(region);
+
+                origen.width /= 2;
+                origen.height /= 2;
+                origen.x += x * origen.width;
+                origen.y += y * origen.height;
+
+                Rectangle cuadrante = {
+                    destino.x + x * destino.width / 2,
+                    destino.y + y * destino.height / 2,
+                    destino.width / 2,
+                    destino.height / 2
+                };
+
+                DrawTexturePro(
+                    textura,
+                    origen,
+                    cuadrante,
+                    { 0.0f, 0.0f },
+                    0.0f,
+                    WHITE
+                );
+            }
+        }
+    }
+}
 
 // ===========================================================================
 // Construcción y acceso interno
@@ -345,27 +466,66 @@ Celda Tablero::pixelACelda(Vector2 p) {
 // ===========================================================================
 
 void Tablero::dibujar() const {
+
+    const Texture2D& textura =
+        TextureManager::get("terreno");
+
     for (int fila = 0; fila < FILAS; fila++) {
         for (int col = 0; col < COLUMNAS; col++) {
+
             Vector2 pos = celdaAPixel(col, fila);
-            Rectangle r = { pos.x, pos.y, (float)TAM_CELDA, (float)TAM_CELDA };
+
+            Rectangle destino = {
+                pos.x,
+                pos.y,
+                static_cast<float>(TAM_CELDA),
+                static_cast<float>(TAM_CELDA)
+            };
+
+            int texturaIndice = 0;
 
             switch (celdas[indice(col, fila)]) {
+
                 case TipoCelda::Vacio:
-                    DrawRectangleRec(r, COLOR_SUELO);
+                    texturaIndice =
+                        obtenerVarianteSuelo(col, fila, semilla);
                     break;
-                case TipoCelda::Muro:
-                    DrawRectangleRec(r, COLOR_MURO);
-                    DrawRectangleLinesEx(r, 3, COLOR_MURO_BORDE);
-                    break;
+
+                case TipoCelda::Muro: {
+
+                    auto necesitaBorde = [&](int c, int f) {
+                        return !dentroDeLimites(c, f) ||
+                        getCelda(c, f) != TipoCelda::Muro;
+                    };
+
+                    dibujarMuro(
+                        textura,
+                        destino,
+                        necesitaBorde(col, fila - 1),
+                        necesitaBorde(col + 1, fila),
+                        necesitaBorde(col, fila + 1),
+                        necesitaBorde(col - 1, fila)
+                    );
+
+                continue;
+            }
+
                 case TipoCelda::Bloque:
-                    DrawRectangleRec(r, COLOR_BLOQUE);
-                    DrawRectangleLinesEx(r, 2, COLOR_BLOQUE_BORDE);
-                    DrawLineEx({ r.x, r.y + r.height / 2 },
-                               { r.x + r.width, r.y + r.height / 2 },
-                               2, COLOR_BLOQUE_BORDE);
+                    texturaIndice = 0;
                     break;
             }
+
+            Rectangle origen =
+                obtenerRegionAtlas(texturaIndice);
+
+            DrawTexturePro(
+                textura,
+                origen,
+                destino,
+                { 0.0f, 0.0f },
+                0.0f,
+                WHITE
+            );
         }
     }
 }
