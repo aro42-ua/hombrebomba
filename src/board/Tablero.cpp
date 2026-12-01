@@ -323,8 +323,16 @@ bool Tablero::intentarPonerBomba(Jugador& jugador, std::vector<Bomba>& bombas) c
 
     Celda celdaBomba = Tablero::pixelACelda(jugador.getPosicion());
     for (const Bomba& bomba : bombas) {
+
+        if (!bomba.estaEnCuentaAtras() &&
+            !bomba.estaEnExplosion()) {
+            continue;
+        }
+
         Celda p = bomba.getPosicion();
-        if (p.col == celdaBomba.col && p.fila == celdaBomba.fila) {
+
+        if (p.col == celdaBomba.col &&
+            p.fila == celdaBomba.fila) {
             return false;
         }
     }

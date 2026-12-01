@@ -16,10 +16,11 @@ public:
     Celda getPosicion() const { return posicion; }
     int getAlcance() const { return alcance; }
     bool estaEnCuentaAtras() const;
+    bool estaEnExplosion() const;
     const std::vector<Celda>& getCeldasExplosion() const { return celdasExplosion; }
 
 private:
-    enum class Fase { CuentaAtras, Explosion };
+    enum class Fase { CuentaAtras, Explosion, Humo };
 
     void iniciarExplosion(Tablero& tablero);
 
