@@ -29,7 +29,8 @@ MainGameState::MainGameState(unsigned int semilla)
           KEY_S,
           KEY_A,
           KEY_D,
-          BLUE
+          BLUE,
+          "jugador1"
       ),
       jugador2(
           Tablero::centroDeCelda(COLUMNAS - 2, 1),
@@ -38,7 +39,8 @@ MainGameState::MainGameState(unsigned int semilla)
           KEY_DOWN,
           KEY_LEFT,
           KEY_RIGHT,
-          RED
+          RED,
+          "jugador2"
       )
 {
 }
