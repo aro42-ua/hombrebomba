@@ -4,6 +4,17 @@
 #include <entities/Enemigo.hpp>
 #include <game/Constantes.hpp>
 #include <cmath>
+#include <graphics/TextureManager.hpp>
+
+namespace {
+    constexpr int FRAMES_ENEMIGO = 4;
+    constexpr int DIRECCIONES_ENEMIGO = 4;
+
+    constexpr float TAM_SPRITE = TAM_CELDA;
+
+    constexpr float DURACION_FRAME_MURCIELAGO = 0.10f;
+    constexpr float DURACION_FRAME_ESQUELETO = 0.16f;
+}
 
 Enemigo::Enemigo(TipoEnemigo tipo, Celda inicio, unsigned int semilla)
     : tipo(tipo),
@@ -40,6 +51,8 @@ void Enemigo::update(float deltaTime, const Tablero& tablero,
 {
     if (!vivo) return;
 
+    Vector2 posicionAnterior = posicion;
+
     // Si alguien pone una bomba en la celda a la que iba, da media vuelta.
     if (enMovimiento() && !mapa.esPisable(tablero, destino)) {
         std::swap(origen, destino);
@@ -61,6 +74,50 @@ void Enemigo::update(float deltaTime, const Tablero& tablero,
             origen = destino;
             elegirSiguienteCelda(tablero, mapa, objetivos);
         }
+    }
+
+    // Calcular el desplazamiento real del enemigo
+    float dx = posicion.x - posicionAnterior.x;
+    float dy = posicion.y - posicionAnterior.y;
+
+    bool seHaMovido =
+        std::abs(dx) > 0.001f ||
+        std::abs(dy) > 0.001f;
+
+    // Actualizar la dirección visual
+    if (seHaMovido) {
+
+        if (std::abs(dx) >= std::abs(dy)) {
+            filaSprite = dx > 0 ? 2 : 3;
+        } else {
+            filaSprite = dy > 0 ? 0 : 1;
+        }
+    }
+
+    // El murciélago aletea incluso cuando está quieto
+    bool animar =
+        tipo == TipoEnemigo::Globo || seHaMovido;
+
+    float duracionFrame =
+        tipo == TipoEnemigo::Globo
+            ? DURACION_FRAME_MURCIELAGO
+            : DURACION_FRAME_ESQUELETO;
+
+    if (animar) {
+
+        tiempoAnimacion += deltaTime;
+
+        while (tiempoAnimacion >= duracionFrame) {
+
+            tiempoAnimacion -= duracionFrame;
+
+            frameActual = (frameActual + 1) % FRAMES_ENEMIGO;
+        }
+
+    } else {
+
+        frameActual = 0;
+        tiempoAnimacion = 0.0f;
     }
 }
 
@@ -198,20 +255,43 @@ void Enemigo::render() const
 {
     if (!vivo) return;
 
-    if (tipo == TipoEnemigo::Globo) {
-        DrawCircleV(posicion, TAM_ENEMIGO / 2.0f, { 236, 112, 99, 255 });
-    } else {
-        // Rombo: polígono de 4 lados.
-        DrawPoly(posicion, 4, TAM_ENEMIGO / 2.0f + 3, 0.0f, { 142, 68, 173, 255 });
-    }
+    const Texture2D& textura =
+        TextureManager::get(
+            tipo == TipoEnemigo::Globo
+                ? "murcielago"
+                : "esqueleto"
+        );
 
-    // Ojos mirando hacia donde va.
-    float mx = dirCol * 3.0f;
-    float my = dirFila * 3.0f;
-    DrawCircleV({ posicion.x - 6 + mx, posicion.y - 3 + my }, 4, RAYWHITE);
-    DrawCircleV({ posicion.x + 6 + mx, posicion.y - 3 + my }, 4, RAYWHITE);
-    DrawCircleV({ posicion.x - 6 + mx * 1.5f, posicion.y - 3 + my * 1.5f }, 2, BLACK);
-    DrawCircleV({ posicion.x + 6 + mx * 1.5f, posicion.y - 3 + my * 1.5f }, 2, BLACK);
+    float anchoFrame =
+        static_cast<float>(textura.width)
+        / FRAMES_ENEMIGO;
+
+    float altoFrame =
+        static_cast<float>(textura.height)
+        / DIRECCIONES_ENEMIGO;
+
+    Rectangle origen = {
+        frameActual * anchoFrame,
+        filaSprite * altoFrame,
+        anchoFrame,
+        altoFrame
+    };
+
+    Rectangle destino = {
+        posicion.x - TAM_SPRITE / 2.0f,
+        posicion.y - TAM_SPRITE / 2.0f,
+        TAM_SPRITE,
+        TAM_SPRITE
+    };
+
+    DrawTexturePro(
+        textura,
+        origen,
+        destino,
+        { 0.0f, 0.0f },
+        0.0f,
+        WHITE
+    );
 }
 
 void Enemigo::renderDepuracion() const
