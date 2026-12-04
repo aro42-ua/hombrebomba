@@ -38,9 +38,11 @@ public:
 private:
     void jugarNivel(int numero, int vidasPartida);
     void volverAlMenu();
+    void renderNivelSuperado() const;
 
     TipoPantallaUnJugador tipo;
     int nivel;
     int vidas;
     unsigned int semilla;
+    float tiempo = 0.0f;  // reloj para las animaciones de la pantalla
 };
