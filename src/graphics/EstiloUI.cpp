@@ -26,7 +26,8 @@ void dibujarTextoSombra(const char* texto, int y, int tamano, Color color)
 }
 
 // Título grande con contorno oscuro, sombra y un ligero balanceo.
-void dibujarTitulo(const char* texto, int y, int tamano, float tiempo)
+void dibujarTitulo(const char* texto, int y, int tamano, float tiempo,
+                   const PaletaTitulo& paleta)
 {
     const int ancho = MeasureText(texto, tamano);
     const int x = ANCHO_VENTANA / 2 - ancho / 2;
@@ -35,11 +36,11 @@ void dibujarTitulo(const char* texto, int y, int tamano, float tiempo)
     DrawText(texto, x + 6, yAnimada + 7, tamano, { 0, 0, 0, 160 });
     for (int dx = -4; dx <= 4; dx += 2) {
         for (int dy = -4; dy <= 4; dy += 2) {
-            DrawText(texto, x + dx, yAnimada + dy, tamano, { 60, 20, 8, 255 });
+            DrawText(texto, x + dx, yAnimada + dy, tamano, paleta.contorno);
         }
     }
-    DrawText(texto, x, yAnimada + 3, tamano, { 230, 90, 20, 255 });
-    DrawText(texto, x, yAnimada, tamano, AMARILLO);
+    DrawText(texto, x, yAnimada + 3, tamano, paleta.relieve);
+    DrawText(texto, x, yAnimada, tamano, paleta.relleno);
 }
 
 void dibujarFondo(const char* id)

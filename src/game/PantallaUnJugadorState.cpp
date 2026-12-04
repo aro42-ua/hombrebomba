@@ -71,9 +71,9 @@ namespace {
         );
     }
 
-    // Camino de niveles: superados en naranja, el siguiente parpadea y el
-    // resto quedan apagados.
-    void dibujarProgreso(int superados, int cy, float tiempo)
+    // Camino de niveles: superados en naranja, el siguiente parpadea (en
+    // verde, o en rojo si es donde se ha fallado) y el resto quedan apagados.
+    void dibujarProgreso(int superados, int cy, float tiempo, bool fallado = false)
     {
         constexpr float SEPARACION = 92.0f;
         constexpr float RADIO = 22.0f;
@@ -102,9 +102,15 @@ namespace {
                 colorTexto = WHITE;
             } else if (numero == superados + 1) {
                 radio += std::sin(tiempo * 6.0f) * 2.5f;
-                relleno = { 28, 64, 40, 255 };
-                borde = { 140, 255, 150, 255 };
-                colorTexto = { 200, 255, 200, 255 };
+                if (fallado) {
+                    relleno = { 90, 16, 24, 255 };
+                    borde = { 255, 92, 72, 255 };
+                    colorTexto = { 255, 200, 190, 255 };
+                } else {
+                    relleno = { 28, 64, 40, 255 };
+                    borde = { 140, 255, 150, 255 };
+                    colorTexto = { 200, 255, 200, 255 };
+                }
             }
 
             DrawCircle(static_cast<int>(x) + 3, cy + 4, radio, { 0, 0, 0, 120 });
@@ -114,8 +120,9 @@ namespace {
         }
     }
 
-    // Una cabeza de jugador por cada vida restante.
-    void dibujarVidas(int vidas, int cy, float tiempo)
+    // Una cabeza de jugador por cada vida. Con huecos > vidas se dibujan
+    // también las perdidas: en gris, tachadas, y la última parpadeando.
+    void dibujarVidas(int vidas, int cy, float tiempo, int huecos)
     {
         const Texture2D& textura = TextureManager::get("jugador1");
         const float anchoFrame = textura.width / 4.0f;
@@ -125,24 +132,110 @@ namespace {
 
         const char* etiqueta = "Vidas";
         const int anchoEtiqueta = MeasureText(etiqueta, 24);
-        const float anchoTotal = anchoEtiqueta + 16.0f + SEPARACION * vidas;
+        const float anchoTotal = anchoEtiqueta + 16.0f + SEPARACION * huecos;
         float x = ANCHO_VENTANA / 2.0f - anchoTotal / 2.0f;
 
         DrawText(etiqueta, static_cast<int>(x) + 2, cy - 10, 24, { 0, 0, 0, 140 });
         DrawText(etiqueta, static_cast<int>(x), cy - 12, 24, RAYWHITE);
         x += anchoEtiqueta + 16.0f;
 
-        for (int i = 0; i < vidas; ++i) {
-            const float bote = std::fabs(std::sin(tiempo * 4.0f + i * 0.6f)) * 4.0f;
-            DrawTexturePro(
-                textura,
-                { 0.0f, 0.0f, anchoFrame, altoFrame },
-                { x + i * SEPARACION, cy - LADO / 2.0f - bote, LADO, LADO },
-                { 0.0f, 0.0f },
-                0.0f,
-                WHITE
-            );
+        for (int i = 0; i < huecos; ++i) {
+            const bool viva = i < vidas;
+            const float bote = viva ? std::fabs(std::sin(tiempo * 4.0f + i * 0.6f)) * 4.0f : 0.0f;
+            Color tinte = WHITE;
+            if (!viva) {
+                // La vida recién perdida parpadea en rojo; las demás, grises.
+                const bool parpadea = i == vidas && std::fmod(tiempo, 0.8f) < 0.4f;
+                tinte = parpadea ? Color{ 255, 90, 90, 220 } : Color{ 70, 70, 84, 200 };
+            }
+            const Rectangle destino = { x + i * SEPARACION, cy - LADO / 2.0f - bote, LADO, LADO };
+            DrawTexturePro(textura, { 0.0f, 0.0f, anchoFrame, altoFrame }, destino,
+                           { 0.0f, 0.0f }, 0.0f, tinte);
+
+            if (!viva) {
+                const float cx = destino.x + LADO / 2.0f;
+                const float cyCruz = destino.y + LADO / 2.0f;
+                constexpr float M = 12.0f;
+                DrawLineEx({ cx - M, cyCruz - M }, { cx + M, cyCruz + M }, 5.0f, { 230, 40, 40, 255 });
+                DrawLineEx({ cx + M, cyCruz - M }, { cx - M, cyCruz + M }, 5.0f, { 230, 40, 40, 255 });
+            }
         }
+    }
+
+    // Tiñe toda la pantalla y oscurece los bordes de arriba y abajo.
+    void dibujarTinte(Color color, unsigned char oscuridadBordes)
+    {
+        DrawRectangle(0, 0, ANCHO_VENTANA, ALTO_VENTANA, color);
+        const Color negro = { 0, 0, 0, oscuridadBordes };
+        const Color transparente = { 0, 0, 0, 0 };
+        DrawRectangleGradientV(0, 0, ANCHO_VENTANA, 160, negro, transparente);
+        DrawRectangleGradientV(0, ALTO_VENTANA - 160, ANCHO_VENTANA, 160, transparente, negro);
+    }
+
+    // Fantasma del jugador que sube y se desvanece en bucle.
+    void dibujarFantasma(float cx, float yInicio, float lado, float tiempo)
+    {
+        constexpr float DURACION = 2.4f;
+        const float t = std::fmod(tiempo, DURACION) / DURACION;  // 0..1
+        const Texture2D& textura = TextureManager::get("jugador1");
+        const float anchoFrame = textura.width / 4.0f;
+        const float altoFrame = textura.height / 4.0f;
+
+        const float y = yInicio - t * 170.0f;
+        const float x = cx + std::sin(t * 6.28f * 2.0f) * 12.0f;
+        const unsigned char alfa = static_cast<unsigned char>(200.0f * (1.0f - t));
+
+        DrawTexturePro(
+            textura,
+            { 0.0f, 0.0f, anchoFrame, altoFrame },
+            { x - lado / 2.0f, y - lado, lado, lado },
+            { 0.0f, 0.0f },
+            0.0f,
+            { 190, 220, 255, alfa }
+        );
+    }
+
+    // Enemigo de frente, animado y dando saltitos (los enemigos celebran).
+    void dibujarEnemigoBailando(const char* id, float cx, float pieY, float lado, float tiempo)
+    {
+        const Texture2D& textura = TextureManager::get(id);
+        const float anchoFrame = textura.width / 4.0f;
+        const float altoFrame = textura.height / 4.0f;
+        const int frame = static_cast<int>(tiempo * 7.0f) % 4;
+        const float salto = std::fabs(std::sin(tiempo * 5.0f)) * 14.0f;
+
+        DrawEllipse(static_cast<int>(cx), static_cast<int>(pieY), lado * 0.28f, lado * 0.1f,
+                    { 0, 0, 0, 120 });
+        DrawTexturePro(
+            textura,
+            { frame * anchoFrame, 0.0f, anchoFrame, altoFrame },
+            { cx - lado / 2.0f, pieY - lado - salto, lado, lado },
+            { 0.0f, 0.0f },
+            0.0f,
+            WHITE
+        );
+    }
+
+    // Murciélago que cruza la pantalla de izquierda a derecha en bucle.
+    void dibujarMurcielagoVolando(float y, float velocidad, float desfase, float tiempo)
+    {
+        const Texture2D& textura = TextureManager::get("murcielago");
+        const float anchoFrame = textura.width / 4.0f;
+        const float altoFrame = textura.height / 4.0f;
+        constexpr float LADO = 64.0f;
+        const int frame = static_cast<int>(tiempo * 10.0f) % 4;
+        const float recorrido = ANCHO_VENTANA + 2.0f * LADO;
+        const float x = std::fmod(desfase + tiempo * velocidad, recorrido) - LADO;
+        const float ondula = std::sin(tiempo * 3.0f + desfase) * 10.0f;
+
+        DrawTexturePro(
+            textura,
+            { frame * anchoFrame, 0.0f, anchoFrame, altoFrame },
+            { x, y + ondula, LADO, LADO },
+            { 0.0f, 0.0f },
+            0.0f,
+            WHITE
+        );
     }
 }
 
@@ -171,9 +264,14 @@ void PantallaUnJugadorState::volverAlMenu()
 
 void PantallaUnJugadorState::handleInput()
 {
-    if (tipo == TipoPantallaUnJugador::GameOver && IsKeyPressed(KEY_BACKSPACE)) {
-        volverAlMenu();
-        return;
+    if (tipo == TipoPantallaUnJugador::GameOver) {
+        if (IsKeyPressed(KEY_BACKSPACE)) {
+            volverAlMenu();
+            return;
+        }
+        if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN)) {
+            opcionGameOver = 1 - opcionGameOver;
+        }
     }
 
     if (!IsKeyPressed(KEY_ENTER)) {
@@ -188,7 +286,11 @@ void PantallaUnJugadorState::handleInput()
             jugarNivel(nivel, vidas);
             break;
         case TipoPantallaUnJugador::GameOver:
-            jugarNivel(nivel, VIDAS_INICIALES);
+            if (opcionGameOver == 0) {
+                jugarNivel(nivel, VIDAS_INICIALES);
+            } else {
+                volverAlMenu();
+            }
             break;
         case TipoPantallaUnJugador::Victoria:
             volverAlMenu();
@@ -220,7 +322,7 @@ void PantallaUnJugadorState::renderNivelSuperado() const
 
     DrawLineEx({ ANCHO_VENTANA / 2.0f - 230.0f, 304.0f },
                { ANCHO_VENTANA / 2.0f + 230.0f, 304.0f }, 2.0f, { 98, 108, 156, 120 });
-    dibujarVidas(vidas, 342, tiempo);
+    dibujarVidas(vidas, 342, tiempo, vidas);
 
     DrawLineEx({ ANCHO_VENTANA / 2.0f - 230.0f, 382.0f },
                { ANCHO_VENTANA / 2.0f + 230.0f, 382.0f }, 2.0f, { 98, 108, 156, 120 });
@@ -234,6 +336,68 @@ void PantallaUnJugadorState::renderNivelSuperado() const
     ui::dibujarTextoSombra("Pulsa ENTER para continuar", ALTO_VENTANA - 44, 18, LIGHTGRAY);
 }
 
+void PantallaUnJugadorState::renderVidaPerdida() const
+{
+    ui::dibujarFondo("fondo_submenu");
+    dibujarTinte({ 110, 0, 12, 70 }, 140);
+
+    ui::dibujarTitulo("HAS PERDIDO UNA VIDA", 60, 44, tiempo, ui::TITULO_ROJO);
+    ui::dibujarTextoSombra(TextFormat("Nivel %d: %s", nivel, getNivel(nivel).nombre),
+                           124, 24, ui::AMARILLO);
+
+    // El alma del jugador sube a ambos lados del panel.
+    dibujarFantasma(62.0f, 470.0f, 70.0f, tiempo);
+    dibujarFantasma(ANCHO_VENTANA - 62.0f, 470.0f, 70.0f, tiempo + 1.2f);
+
+    ui::dibujarPanel({ ANCHO_VENTANA / 2.0f - 270.0f, 176.0f, 540.0f, 270.0f });
+
+    ui::dibujarTextoSombra(vidas == 1 ? "Te queda 1 vida"
+                                      : TextFormat("Te quedan %d vidas", vidas),
+                           196, 30, RAYWHITE);
+    const int huecos = vidas + 1 > VIDAS_INICIALES ? vidas + 1 : VIDAS_INICIALES;
+    dibujarVidas(vidas, 270, tiempo, huecos);
+
+    DrawLineEx({ ANCHO_VENTANA / 2.0f - 230.0f, 318.0f },
+               { ANCHO_VENTANA / 2.0f + 230.0f, 318.0f }, 2.0f, { 98, 108, 156, 120 });
+    ui::dibujarTextoSombra("Progreso", 332, 20, LIGHTGRAY);
+    dibujarProgreso(nivel - 1, 390, tiempo, true);
+
+    ui::dibujarBoton("Reintentar", 528, 260.0f, 52.0f, true, tiempo);
+    ui::dibujarTextoSombra("Pulsa ENTER para repetir el nivel", ALTO_VENTANA - 44, 18, LIGHTGRAY);
+}
+
+void PantallaUnJugadorState::renderGameOver() const
+{
+    ui::dibujarFondo("fondo_submenu");
+    dibujarTinte({ 40, 0, 6, 160 }, 220);
+
+    dibujarMurcielagoVolando(150.0f, 90.0f, 0.0f, tiempo);
+    dibujarMurcielagoVolando(20.0f, 130.0f, 400.0f, tiempo);
+
+    ui::dibujarTitulo("GAME OVER", 56, 76, tiempo, ui::TITULO_ROJO);
+    ui::dibujarTextoSombra("Te has quedado sin vidas", 146, 24, RAYWHITE);
+
+    // Los enemigos celebran la victoria a los lados del panel.
+    dibujarEnemigoBailando("esqueleto", 62.0f, 440.0f, 74.0f, tiempo);
+    dibujarEnemigoBailando("esqueleto", ANCHO_VENTANA - 62.0f, 440.0f, 74.0f, tiempo + 0.3f);
+
+    ui::dibujarPanel({ ANCHO_VENTANA / 2.0f - 270.0f, 190.0f, 540.0f, 236.0f });
+
+    ui::dibujarTextoSombra("Has caido en", 206, 20, LIGHTGRAY);
+    ui::dibujarTextoSombra(TextFormat("Nivel %d: %s", nivel, getNivel(nivel).nombre),
+                           232, 28, { 255, 140, 120, 255 });
+    dibujarProgreso(nivel - 1, 302, tiempo, true);
+
+    DrawLineEx({ ANCHO_VENTANA / 2.0f - 230.0f, 344.0f },
+               { ANCHO_VENTANA / 2.0f + 230.0f, 344.0f }, 2.0f, { 98, 108, 156, 120 });
+    dibujarVidas(0, 384, tiempo, VIDAS_INICIALES);
+
+    ui::dibujarBoton("Reintentar", 492, 300.0f, 50.0f, opcionGameOver == 0, tiempo);
+    ui::dibujarBoton("Volver al menu", 558, 300.0f, 50.0f, opcionGameOver == 1, tiempo);
+    ui::dibujarTextoSombra("Flechas y ENTER, RETROCESO para volver al menu",
+                           ALTO_VENTANA - 44, 18, LIGHTGRAY);
+}
+
 void PantallaUnJugadorState::render()
 {
     BeginDrawing();
@@ -245,21 +409,11 @@ void PantallaUnJugadorState::render()
             break;
 
         case TipoPantallaUnJugador::VidaPerdida:
-            dibujarCentrado("HAS PERDIDO UNA VIDA", 180, 46, RED);
-            dibujarCentrado(TextFormat("Nivel %d: %s", nivel, getNivel(nivel).nombre),
-                            250, 24, LIGHTGRAY);
-            dibujarCentrado(vidas == 1 ? "Te queda 1 vida"
-                                       : TextFormat("Te quedan %d vidas", vidas),
-                            330, 26, RAYWHITE);
-            dibujarCentrado("Pulsa ENTER para repetir el nivel", 470, 20, GRAY);
+            renderVidaPerdida();
             break;
 
         case TipoPantallaUnJugador::GameOver:
-            dibujarCentrado("GAME OVER", 180, 50, WHITE);
-            dibujarCentrado(TextFormat("Te has quedado sin vidas en el nivel %d", nivel),
-                            270, 24, LIGHTGRAY);
-            dibujarCentrado("ENTER: repetir el nivel con todas las vidas", 420, 20, GRAY);
-            dibujarCentrado("RETROCESO: volver al menu", 455, 20, GRAY);
+            renderGameOver();
             break;
 
         case TipoPantallaUnJugador::Victoria:

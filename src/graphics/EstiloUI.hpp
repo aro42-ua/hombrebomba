@@ -16,6 +16,16 @@ constexpr Color AMARILLO        = { 255, 214, 64, 255 };
 constexpr Color BORDE_NORMAL    = { 98, 108, 156, 255 };
 constexpr Color SOMBRA          = { 0, 0, 0, 140 };
 
+// Colores de un título: relleno, relieve inferior y contorno.
+struct PaletaTitulo {
+    Color relleno;
+    Color relieve;
+    Color contorno;
+};
+
+constexpr PaletaTitulo TITULO_ORO  = { { 255, 214, 64, 255 }, { 230, 90, 20, 255 }, { 60, 20, 8, 255 } };
+constexpr PaletaTitulo TITULO_ROJO = { { 255, 92, 72, 255 }, { 150, 16, 24, 255 }, { 36, 4, 8, 255 } };
+
 // Textura de fondo (id del TextureManager) estirada a toda la ventana.
 void dibujarFondo(const char* id);
 
@@ -23,7 +33,8 @@ void dibujarFondo(const char* id);
 void dibujarTextoSombra(const char* texto, int y, int tamano, Color color);
 
 // Título grande con contorno, sombra y un ligero balanceo.
-void dibujarTitulo(const char* texto, int y, int tamano, float tiempo);
+void dibujarTitulo(const char* texto, int y, int tamano, float tiempo,
+                   const PaletaTitulo& paleta = TITULO_ORO);
 
 // Bomba con la mecha encendida, botando.
 void dibujarBombaIndicador(float cx, float cy, float lado, float tiempo);
