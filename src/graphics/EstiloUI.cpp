@@ -139,4 +139,99 @@ void dibujarPanel(Rectangle caja)
     DrawRectangleRoundedLinesEx(caja, 0.08f, 8, 2.0f, BORDE_NORMAL);
 }
 
+// Confeti que cae en bucle. Cada trozo se calcula solo a partir del
+// tiempo, así que no hace falta guardar estado.
+void dibujarConfeti(float tiempo)
+{
+    constexpr int CANTIDAD = 70;
+    constexpr Color COLORES[] = {
+        { 255, 214, 64, 255 }, { 240, 96, 64, 255 }, { 96, 200, 255, 255 },
+        { 120, 230, 120, 255 }, { 250, 140, 220, 255 }
+    };
+    for (int i = 0; i < CANTIDAD; ++i) {
+        const unsigned int h = static_cast<unsigned int>(i) * 2654435761u;
+        const float velocidad = 60.0f + static_cast<float>(h % 90);
+        const float baseX = static_cast<float>((h >> 8) % ANCHO_VENTANA);
+        const float desfase = static_cast<float>((h >> 16) % ALTO_VENTANA);
+        const float y = std::fmod(desfase + tiempo * velocidad, ALTO_VENTANA + 20.0f) - 10.0f;
+        const float x = baseX + std::sin(tiempo * 2.0f + i) * 14.0f;
+        // El trozo "gira": su ancho oscila entre 2 y 8 px.
+        const float ancho = 2.0f + std::fabs(std::sin(tiempo * 4.0f + i * 0.7f)) * 6.0f;
+        DrawRectangleV({ x - ancho / 2.0f, y }, { ancho, 6.0f }, COLORES[i % 5]);
+    }
+}
+
+// Jugador de frente, saltando de alegría.
+void dibujarJugadorSaltando(const char* id, float cx, float pieY, float lado, float tiempo)
+{
+    const Texture2D& textura = TextureManager::get(id);
+    const float anchoFrame = textura.width / 4.0f;
+    const float altoFrame = textura.height / 4.0f;
+    const int frame = static_cast<int>(tiempo * 8.0f) % 4;
+    const float salto = std::fabs(std::sin(tiempo * 4.0f)) * 22.0f;
+
+    // Sombra en el suelo, más pequeña cuanto más alto salta.
+    const float radioSombra = lado * 0.3f * (1.0f - salto / 60.0f);
+    DrawEllipse(static_cast<int>(cx), static_cast<int>(pieY), radioSombra, radioSombra * 0.35f,
+                { 0, 0, 0, 120 });
+
+    DrawTexturePro(
+        textura,
+        { frame * anchoFrame, 0.0f, anchoFrame, altoFrame },
+        { cx - lado / 2.0f, pieY - lado * (1.0f - MARGEN_PIES_JUGADOR) - salto, lado, lado },
+        { 0.0f, 0.0f },
+        0.0f,
+        WHITE
+    );
+}
+
+// Tiñe toda la pantalla y oscurece los bordes de arriba y abajo.
+void dibujarTinte(Color color, unsigned char oscuridadBordes)
+{
+    DrawRectangle(0, 0, ANCHO_VENTANA, ALTO_VENTANA, color);
+    const Color negro = { 0, 0, 0, oscuridadBordes };
+    const Color transparente = { 0, 0, 0, 0 };
+    DrawRectangleGradientV(0, 0, ANCHO_VENTANA, 160, negro, transparente);
+    DrawRectangleGradientV(0, ALTO_VENTANA - 160, ANCHO_VENTANA, 160, transparente, negro);
+}
+
+// Fuegos artificiales: cada cohete estalla en un punto distinto en cada
+// ciclo. Todo se deriva del tiempo, sin guardar estado.
+void dibujarFuegosArtificiales(float tiempo)
+{
+    constexpr int COHETES = 4;
+    constexpr int CHISPAS = 28;
+    constexpr float PERIODO = 1.9f;
+    constexpr Color COLORES[] = {
+        { 255, 214, 64, 255 }, { 255, 110, 80, 255 }, { 110, 210, 255, 255 },
+        { 150, 255, 140, 255 }, { 255, 140, 230, 255 }
+    };
+
+    for (int c = 0; c < COHETES; ++c) {
+        const float tc = tiempo + c * PERIODO / COHETES;
+        const unsigned int ciclo = static_cast<unsigned int>(tc / PERIODO);
+        const float t = std::fmod(tc, PERIODO) / PERIODO;  // 0..1
+        const unsigned int h = (ciclo * 31u + c * 7u + 1u) * 2654435761u;
+
+        const float cx = 60.0f + static_cast<float>(h % (ANCHO_VENTANA - 120));
+        const float cy = 40.0f + static_cast<float>((h >> 12) % 200);
+        const Color base = COLORES[(h >> 20) % 5];
+        const unsigned char alfa = static_cast<unsigned char>(255.0f * (1.0f - t));
+        const float radio = 90.0f * std::sqrt(t);
+        const float caida = 40.0f * t * t;
+
+        for (int i = 0; i < CHISPAS; ++i) {
+            const float angulo = i * 6.2832f / CHISPAS;
+            const float x = cx + std::cos(angulo) * radio;
+            const float y = cy + std::sin(angulo) * radio + caida;
+            DrawRectangleV({ x - 2.0f, y - 2.0f }, { 4.0f, 4.0f },
+                           { base.r, base.g, base.b, alfa });
+        }
+        // Destello central al principio de la explosión.
+        if (t < 0.25f) {
+            DrawCircleV({ cx, cy }, 14.0f * (1.0f - t * 4.0f), { 255, 255, 230, 220 });
+        }
+    }
+}
+
 }
