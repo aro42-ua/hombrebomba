@@ -29,7 +29,8 @@ MainGameState::MainGameState(unsigned int semilla)
           KEY_S,
           KEY_A,
           KEY_D,
-          BLUE
+          BLUE,
+          "jugador1"
       ),
       jugador2(
           Tablero::centroDeCelda(COLUMNAS - 2, 1),
@@ -38,7 +39,8 @@ MainGameState::MainGameState(unsigned int semilla)
           KEY_DOWN,
           KEY_LEFT,
           KEY_RIGHT,
-          RED
+          RED,
+          "jugador2"
       )
 {
 }
@@ -136,7 +138,7 @@ std::vector<Celda> MainGameState::celdasEnLlamas() const
     std::vector<Celda> celdas;
     for (const std::vector<Bomba>* lista : { &bombasJugador1, &bombasJugador2 }) {
         for (const Bomba& bomba : *lista) {
-            if (!bomba.estaEnCuentaAtras()) {
+            if (bomba.estaEnExplosion()) {
                 const std::vector<Celda>& llamas = bomba.getCeldasExplosion();
                 celdas.insert(celdas.end(), llamas.begin(), llamas.end());
             }
@@ -349,7 +351,7 @@ void MainGameState::update(float deltaTime)
         huboDetonacion = false;
         for (const std::vector<Bomba>* fuentes : listasBombas) {
             for (const Bomba& fuente : *fuentes) {
-                if (fuente.estaEnCuentaAtras()) continue;
+                if (!fuente.estaEnExplosion()) continue;
 
                 for (std::vector<Bomba>* objetivos : listasBombas) {
                     for (Bomba& objetivo : *objetivos) {
@@ -381,7 +383,7 @@ void MainGameState::update(float deltaTime)
     // Comprobar si una explosión alcanza a un jugador.
     auto comprobarExplosion = [&](const std::vector<Bomba>& bombas) {
         for (const Bomba& bomba : bombas) {
-            if (bomba.estaEnCuentaAtras()) {
+            if (!bomba.estaEnExplosion()) {
                 continue;
             }
 

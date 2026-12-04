@@ -5,6 +5,9 @@
 #include <chrono>
 #include <ctime>
 #include <cstdlib>
+#include <graphics/TextureManager.hpp>
+#include <exception>
+#include <iostream>
 
 extern "C" {
     #include <raylib.h>
@@ -17,6 +20,19 @@ int main(int argc, char* argv[])
 { 
     InitWindow(ANCHO_VENTANA, ALTO_VENTANA, "Bomberman DCA");
     SetTargetFPS(60);
+
+    try {
+        TextureManager::loadAll();
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error al cargar los recursos graficos: "
+              << e.what() << std::endl;
+
+        TextureManager::unloadAll();
+        CloseWindow();
+
+        return EXIT_FAILURE;
+    }
 
     unsigned int semilla = static_cast<unsigned int>(std::time(nullptr));
     if (argc > 1) {
@@ -40,6 +56,8 @@ int main(int argc, char* argv[])
         state_machine.getCurrentState()->update(delta_time);
         state_machine.getCurrentState()->render();       
     }
+
+    TextureManager::unloadAll();
 
     CloseWindow();
     return 0;

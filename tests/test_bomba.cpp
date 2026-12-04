@@ -39,6 +39,36 @@ int main()
         return 1;
     }
 
+
+    Bomba bombaHumo({ 1, 1 });
+
+    bombaHumo.detonar(tablero);
+
+    if (!bombaHumo.estaEnExplosion()) {
+        std::cerr << "[FALLO] La bomba no esta en explosion\n";
+        return 1;
+    }
+
+    if (bombaHumo.actualizar(0.44f, tablero) ||
+        !bombaHumo.estaEnExplosion()) {
+        std::cerr << "[FALLO] Las llamas terminan antes de tiempo\n";
+        return 1;
+    }
+
+    if (bombaHumo.actualizar(0.02f, tablero) ||
+        bombaHumo.estaEnExplosion() ||
+        bombaHumo.estaEnCuentaAtras()) {
+        std::cerr << "[FALLO] Fase de humo incorrecta\n";
+        return 1;
+    }
+
+    if (!bombaHumo.actualizar(0.15f, tablero)) {
+        std::cerr << "[FALLO] El humo no desaparece\n";
+        return 1;
+    }
+
+    std::cout << "[OK] Fase de humo inofensivo\n";
+
     std::cout << "[OK] Cuenta atras, propagacion, destruccion y duracion de la explosion\n";
     return 0;
 }

@@ -33,6 +33,8 @@ constexpr int TAM_JUGADOR = 36;
 // --- Bomba -----------------------------------------------------------------
 static constexpr float DURACION_BOMBA = 3.0f;  // tiempo que tarda en explotar
 static constexpr float DURACION_EXPLOSION = 0.6f; // tiempo que dura la animación de la explosión
+static constexpr float DURACION_LLAMA =
+    DURACION_EXPLOSION * 3.0f / 4.0f;
 static constexpr int ALCANCE_EXPLOSION = 1; // número de celdas que alcanza la explosión en cada dirección
 static const int DIRECCIONES[4][2] = { // direcciones de propagación de la explosión
     { 0, -1 },

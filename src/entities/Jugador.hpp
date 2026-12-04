@@ -3,6 +3,7 @@
 #include <vector>
 #include <board/Tablero.hpp>
 #include <entities/PowerUp.hpp>
+#include <string>
 
 extern "C" {
     #include <raylib.h>
@@ -30,6 +31,24 @@ private:
     //Color del jugador
     Color color;
 
+    // Recursos gráficos
+    std::string texturaId;
+
+    // Animación del jugador
+    enum class DireccionSprite {
+        Abajo = 0,
+        Arriba = 1,
+        Derecha = 2,
+        Izquierda = 3
+    };
+
+    DireccionSprite direccionSprite = DireccionSprite::Abajo;
+
+    Vector2 posicionAnterior;
+
+    int frameActual = 0;
+    float tiempoAnimacion = 0.0f;
+
     //Variable para saber si está vivo
     bool vivo = true;
 
@@ -45,7 +64,8 @@ public:
         int abajo = KEY_S,
         int izquierda = KEY_A,
         int derecha = KEY_D,
-        Color colorJugador = BLUE
+        Color colorJugador = BLUE,
+        const std::string& idTextura = "jugador1"
     );
 
     void init(Vector2 posInicial);

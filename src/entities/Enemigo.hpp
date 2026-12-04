@@ -57,6 +57,11 @@ private:
     AccionEnemigo accion = AccionEnemigo::Esperar;
     std::mt19937 generador;
 
+    // Estado de la animación
+    int filaSprite = 0;
+    int frameActual = 0;
+    float tiempoAnimacion = 0.0f;
+
     bool enMovimiento() const;
     void elegirSiguienteCelda(const Tablero& tablero, const MapaPeligro& mapa,
                               const std::vector<Celda>& objetivos);

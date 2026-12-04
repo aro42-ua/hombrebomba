@@ -6,10 +6,32 @@
 // ---------------------------------------------------------------------------
 #include <entities/PowerUp.hpp>
 #include <random>
+#include <graphics/TextureManager.hpp>
 
 // Margen para no confundir la explosión que destapa el power-up con una
 // posterior: la primera dura DURACION_EXPLOSION desde el mismo fotograma.
 static constexpr float MARGEN_EXPLOSION = 0.05f;
+
+namespace {
+    constexpr float ANCHO_FRAME_POWERUP = 42.0f;
+    constexpr float ALTO_FRAME_POWERUP = 42.0f;
+
+    constexpr float TAM_SPRITE_POWERUP = 40.0f;
+
+    constexpr float POSICIONES_POWERUP[] = {
+        0.0f, 43.0f, 85.0f
+    };
+
+    int obtenerIndicePowerUp(TipoPowerUp tipo) {
+        switch (tipo) {
+            case TipoPowerUp::BombaExtra: return 1;
+            case TipoPowerUp::Alcance:    return 0;
+            case TipoPowerUp::Velocidad:  return 2;
+        }
+
+        return 0;
+    }
+}
 
 // ===========================================================================
 // Reparto
@@ -137,20 +159,42 @@ static const char* letraDe(TipoPowerUp tipo)
 
 void GestorPowerUps::dibujar() const
 {
+    const Texture2D& textura =
+        TextureManager::get("powerups");
+
     for (const PowerUp& p : powerUps) {
+
         if (!p.visible) continue;
 
-        Vector2 esquina = Tablero::celdaAPixel(p.celda.col, p.celda.fila);
-        Rectangle forma = { esquina.x + 8, esquina.y + 8,
-                            TAM_CELDA - 16.0f, TAM_CELDA - 16.0f };
+        int indice = obtenerIndicePowerUp(p.tipo);
 
-        DrawRectangleRounded(forma, 0.3f, 6, colorDe(p.tipo));
-        DrawRectangleRoundedLines(forma, 0.3f, 6, RAYWHITE);
+        Rectangle origen = {
+            POSICIONES_POWERUP[indice],
+            0.0f,
+            ANCHO_FRAME_POWERUP,
+            ALTO_FRAME_POWERUP
+        };
 
-        const char* letra = letraDe(p.tipo);
-        int ancho = MeasureText(letra, 20);
-        DrawText(letra, (int)(forma.x + forma.width / 2 - ancho / 2.0f),
-                 (int)(forma.y + forma.height / 2 - 10), 20, RAYWHITE);
+        Vector2 centro = Tablero::centroDeCelda(
+            p.celda.col,
+            p.celda.fila
+        );
+
+        Rectangle destino = {
+            centro.x - TAM_SPRITE_POWERUP / 2.0f,
+            centro.y - TAM_SPRITE_POWERUP / 2.0f,
+            TAM_SPRITE_POWERUP,
+            TAM_SPRITE_POWERUP
+        };
+
+        DrawTexturePro(
+            textura,
+            origen,
+            destino,
+            { 0.0f, 0.0f },
+            0.0f,
+            WHITE
+        );
     }
 }
 
