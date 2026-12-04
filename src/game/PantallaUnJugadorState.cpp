@@ -14,17 +14,6 @@ extern "C" {
 }
 
 namespace {
-    void dibujarCentrado(const char* texto, int y, int tamano, Color color)
-    {
-        DrawText(
-            texto,
-            ANCHO_VENTANA / 2 - MeasureText(texto, tamano) / 2,
-            y,
-            tamano,
-            color
-        );
-    }
-
     // Confeti que cae en bucle. Cada trozo se calcula solo a partir del
     // tiempo, así que no hace falta guardar estado.
     void dibujarConfeti(float tiempo)
@@ -47,10 +36,10 @@ namespace {
         }
     }
 
-    // Jugador azul de frente, saltando de alegría.
-    void dibujarJugadorSaltando(float cx, float pieY, float lado, float tiempo)
+    // Jugador de frente, saltando de alegría.
+    void dibujarJugadorSaltando(const char* id, float cx, float pieY, float lado, float tiempo)
     {
-        const Texture2D& textura = TextureManager::get("jugador1");
+        const Texture2D& textura = TextureManager::get(id);
         const float anchoFrame = textura.width / 4.0f;
         const float altoFrame = textura.height / 4.0f;
         const int frame = static_cast<int>(tiempo * 8.0f) % 4;
@@ -237,6 +226,103 @@ namespace {
             WHITE
         );
     }
+
+    // Fuegos artificiales: cada cohete estalla en un punto distinto en cada
+    // ciclo. Todo se deriva del tiempo, sin guardar estado.
+    void dibujarFuegosArtificiales(float tiempo)
+    {
+        constexpr int COHETES = 4;
+        constexpr int CHISPAS = 28;
+        constexpr float PERIODO = 1.9f;
+        constexpr Color COLORES[] = {
+            { 255, 214, 64, 255 }, { 255, 110, 80, 255 }, { 110, 210, 255, 255 },
+            { 150, 255, 140, 255 }, { 255, 140, 230, 255 }
+        };
+
+        for (int c = 0; c < COHETES; ++c) {
+            const float tc = tiempo + c * PERIODO / COHETES;
+            const unsigned int ciclo = static_cast<unsigned int>(tc / PERIODO);
+            const float t = std::fmod(tc, PERIODO) / PERIODO;  // 0..1
+            const unsigned int h = (ciclo * 31u + c * 7u + 1u) * 2654435761u;
+
+            const float cx = 60.0f + static_cast<float>(h % (ANCHO_VENTANA - 120));
+            const float cy = 40.0f + static_cast<float>((h >> 12) % 200);
+            const Color base = COLORES[(h >> 20) % 5];
+            const unsigned char alfa = static_cast<unsigned char>(255.0f * (1.0f - t));
+            const float radio = 90.0f * std::sqrt(t);
+            const float caida = 40.0f * t * t;
+
+            for (int i = 0; i < CHISPAS; ++i) {
+                const float angulo = i * 6.2832f / CHISPAS;
+                const float x = cx + std::cos(angulo) * radio;
+                const float y = cy + std::sin(angulo) * radio + caida;
+                DrawRectangleV({ x - 2.0f, y - 2.0f }, { 4.0f, 4.0f },
+                               { base.r, base.g, base.b, alfa });
+            }
+            // Destello central al principio de la explosión.
+            if (t < 0.25f) {
+                DrawCircleV({ cx, cy }, 14.0f * (1.0f - t * 4.0f), { 255, 255, 230, 220 });
+            }
+        }
+    }
+
+    // Trofeo dorado con rayos girando detrás y un brillo que lo recorre.
+    void dibujarTrofeo(float cx, float arriba, float tiempo)
+    {
+        const float y = arriba + std::sin(tiempo * 2.5f) * 5.0f;
+        const Vector2 centro = { cx, y + 40.0f };
+
+        // Rayos
+        constexpr int RAYOS = 12;
+        for (int i = 0; i < RAYOS; ++i) {
+            const float a = tiempo * 0.6f + i * 6.2832f / RAYOS;
+            const float d = 0.12f;
+            const Vector2 p1 = { centro.x + std::cos(a - d) * 130.0f, centro.y + std::sin(a - d) * 130.0f };
+            const Vector2 p2 = { centro.x + std::cos(a + d) * 130.0f, centro.y + std::sin(a + d) * 130.0f };
+            DrawTriangle(centro, p2, p1, { 255, 214, 64, 40 });
+        }
+
+        const Color oro = { 246, 186, 40, 255 };
+        const Color oroClaro = { 255, 232, 120, 255 };
+        const Color oroOscuro = { 176, 110, 16, 255 };
+        const Color contorno = { 70, 36, 6, 255 };
+
+        // Asas
+        DrawRing({ cx - 46.0f, y + 26.0f }, 12.0f, 22.0f, 90.0f, 270.0f, 16, contorno);
+        DrawRing({ cx - 46.0f, y + 26.0f }, 14.0f, 20.0f, 90.0f, 270.0f, 16, oro);
+        DrawRing({ cx + 46.0f, y + 26.0f }, 12.0f, 22.0f, -90.0f, 90.0f, 16, contorno);
+        DrawRing({ cx + 46.0f, y + 26.0f }, 14.0f, 20.0f, -90.0f, 90.0f, 16, oro);
+
+        // Copa
+        const Rectangle copa = { cx - 48.0f, y, 96.0f, 66.0f };
+        DrawRectangleRounded({ copa.x - 3, copa.y - 3, copa.width + 6, copa.height + 6 }, 0.5f, 8, contorno);
+        DrawRectangleRounded(copa, 0.5f, 8, oro);
+        DrawRectangleRounded({ copa.x + 6, copa.y + 4, 22, copa.height - 16 }, 0.6f, 8, oroClaro);
+        DrawRectangleRounded({ copa.x + copa.width - 22, copa.y + 8, 14, copa.height - 20 }, 0.6f, 8, oroOscuro);
+        DrawRectangle(static_cast<int>(copa.x) - 3, static_cast<int>(copa.y) - 3,
+                      static_cast<int>(copa.width) + 6, 10, contorno);
+        DrawRectangle(static_cast<int>(copa.x), static_cast<int>(copa.y),
+                      static_cast<int>(copa.width), 5, oroClaro);
+
+        // Pie y peana
+        DrawRectangle(static_cast<int>(cx) - 11, static_cast<int>(y) + 66, 22, 22, contorno);
+        DrawRectangle(static_cast<int>(cx) - 8, static_cast<int>(y) + 66, 16, 22, oroOscuro);
+        DrawRectangle(static_cast<int>(cx) - 38, static_cast<int>(y) + 86, 76, 18, contorno);
+        DrawRectangle(static_cast<int>(cx) - 35, static_cast<int>(y) + 88, 70, 13, oro);
+        DrawRectangle(static_cast<int>(cx) - 35, static_cast<int>(y) + 88, 70, 4, oroClaro);
+
+        // Emblema (pentágono girando) centrado en la copa
+        DrawPoly({ cx, y + 30.0f }, 5, 13.0f, -90.0f + tiempo * 40.0f, oroClaro);
+        DrawPolyLinesEx({ cx, y + 30.0f }, 5, 13.0f, -90.0f + tiempo * 40.0f, 2.0f, oroOscuro);
+
+        // Destello que cruza la copa cada pocos segundos
+        const float fase = std::fmod(tiempo, 3.0f);
+        if (fase < 0.6f) {
+            const float x = copa.x + fase / 0.6f * copa.width;
+            DrawRectangle(static_cast<int>(x) - 3, static_cast<int>(copa.y) + 6, 6,
+                          static_cast<int>(copa.height) - 12, { 255, 255, 255, 170 });
+        }
+    }
 }
 
 PantallaUnJugadorState::PantallaUnJugadorState(TipoPantallaUnJugador tipo, int nivel,
@@ -312,8 +398,8 @@ void PantallaUnJugadorState::renderNivelSuperado() const
     ui::dibujarTextoSombra(getNivel(nivel).nombre, 128, 26, ui::AMARILLO);
 
     // Dos jugadores celebrándolo a los lados del panel.
-    dibujarJugadorSaltando(62.0f, 470.0f, 76.0f, tiempo);
-    dibujarJugadorSaltando(ANCHO_VENTANA - 62.0f, 470.0f, 76.0f, tiempo + 0.4f);
+    dibujarJugadorSaltando("jugador1", 62.0f, 470.0f, 76.0f, tiempo);
+    dibujarJugadorSaltando("jugador1", ANCHO_VENTANA - 62.0f, 470.0f, 76.0f, tiempo + 0.4f);
 
     ui::dibujarPanel({ ANCHO_VENTANA / 2.0f - 270.0f, 180.0f, 540.0f, 300.0f });
 
@@ -398,6 +484,35 @@ void PantallaUnJugadorState::renderGameOver() const
                            ALTO_VENTANA - 44, 18, LIGHTGRAY);
 }
 
+void PantallaUnJugadorState::renderVictoria() const
+{
+    ui::dibujarFondo("fondo_submenu");
+    dibujarTinte({ 8, 10, 40, 120 }, 160);
+    dibujarFuegosArtificiales(tiempo);
+    dibujarConfeti(tiempo);
+
+    ui::dibujarTitulo("VICTORIA", 40, 76, tiempo);
+    ui::dibujarTextoSombra(TextFormat("Has superado los %d niveles", NUM_NIVELES),
+                           128, 24, RAYWHITE);
+
+    dibujarTrofeo(ANCHO_VENTANA / 2.0f, 176.0f, tiempo);
+
+    // Los cuatro jugadores celebran: dos junto al trofeo y dos a los lados.
+    dibujarJugadorSaltando("jugador2", ANCHO_VENTANA / 2.0f - 150.0f, 290.0f, 72.0f, tiempo + 0.2f);
+    dibujarJugadorSaltando("jugador3", ANCHO_VENTANA / 2.0f + 150.0f, 290.0f, 72.0f, tiempo + 0.6f);
+    dibujarJugadorSaltando("jugador1", 62.0f, 480.0f, 76.0f, tiempo);
+    dibujarJugadorSaltando("jugador4", ANCHO_VENTANA - 62.0f, 480.0f, 76.0f, tiempo + 0.4f);
+
+    ui::dibujarPanel({ ANCHO_VENTANA / 2.0f - 270.0f, 318.0f, 540.0f, 168.0f });
+    dibujarProgreso(NUM_NIVELES, 362, tiempo);
+    DrawLineEx({ ANCHO_VENTANA / 2.0f - 230.0f, 404.0f },
+               { ANCHO_VENTANA / 2.0f + 230.0f, 404.0f }, 2.0f, { 98, 108, 156, 120 });
+    dibujarVidas(vidas, 446, tiempo, vidas);
+
+    ui::dibujarBoton("Volver al menu", 552, 300.0f, 52.0f, true, tiempo);
+    ui::dibujarTextoSombra("Pulsa ENTER para volver al menu", ALTO_VENTANA - 44, 18, LIGHTGRAY);
+}
+
 void PantallaUnJugadorState::render()
 {
     BeginDrawing();
@@ -417,11 +532,7 @@ void PantallaUnJugadorState::render()
             break;
 
         case TipoPantallaUnJugador::Victoria:
-            dibujarCentrado("HAS GANADO!", 180, 50, YELLOW);
-            dibujarCentrado(TextFormat("Has superado los %d niveles", NUM_NIVELES),
-                            270, 26, RAYWHITE);
-            dibujarCentrado(TextFormat("Vidas restantes: %d", vidas), 320, 22, BLUE);
-            dibujarCentrado("Pulsa ENTER para volver al menu", 470, 20, GRAY);
+            renderVictoria();
             break;
     }
 

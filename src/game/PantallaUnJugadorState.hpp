@@ -42,6 +42,7 @@ private:
     void renderNivelSuperado() const;
     void renderVidaPerdida() const;
     void renderGameOver() const;
+    void renderVictoria() const;
 
     TipoPantallaUnJugador tipo;
     int nivel;
