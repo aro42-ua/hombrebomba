@@ -55,3 +55,6 @@ game
 *.swp
 Thumbs.db
 .DS_Store
+
+# Paquetes generados con make dist (se publican en las Releases)
+*.deb

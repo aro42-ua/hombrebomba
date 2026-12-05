@@ -1,0 +1,89 @@
+# Empaquetado automatico (Entregable 2)
+#
+# Cada vez que se publica una release en GitHub, compila el juego, genera el
+# paquete .deb con `make dist` y lo adjunta a esa release.
+#
+# El tag de la release da la version del paquete: v2.0.0 -> 2.0.0.
+# Debian exige que la version empiece por un numero, asi que el tag tiene que
+# ser del tipo v1.2.3 o 1.2.3.
+#
+# Tambien se puede lanzar a mano (pestana Actions -> Run workflow) para
+# probarla: entonces el .deb se guarda como artefacto de la ejecucion.
+
+name: Paquete .deb
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version del paquete"
+        required: true
+        default: "0.0.0"
+
+permissions:
+  contents: write   # para subir el .deb a la release
+
+jobs:
+  deb:
+    # La misma version de Ubuntu que los laboratorios
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v4
+
+      - name: Calcular la version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            V="${{ github.event.release.tag_name }}"
+          else
+            V="${{ inputs.version }}"
+          fi
+          V="${V#v}"
+          if ! echo "$V" | grep -Eq '^[0-9][0-9A-Za-z.+~-]*$'; then
+            echo "::error::La version '$V' no vale para Debian: el tag debe ser del tipo v1.2.3"
+            exit 1
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Instalar dependencias de compilacion
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential xorg-dev libx11-dev \
+            libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev
+
+      # libraylib.a no esta en el repositorio (ver README): se compila aqui
+      - name: Compilar raylib 6.0
+        run: |
+          git clone --depth 1 --branch 6.0 https://github.com/raysan5/raylib.git /tmp/raylib
+          make -C /tmp/raylib/src PLATFORM=PLATFORM_DESKTOP -j"$(nproc)"
+          mkdir -p vendor/lib
+          cp /tmp/raylib/src/libraylib.a vendor/lib/
+
+      - name: Compilar y pasar las pruebas
+        run: |
+          make -j"$(nproc)"
+          make test
+
+      - name: Generar el paquete
+        run: make dist VERSION=${{ steps.version.outputs.version }}
+
+      - name: Comprobar el paquete
+        run: |
+          dpkg-deb --info hombrebomba_*.deb
+          dpkg-deb --contents hombrebomba_*.deb
+
+      - name: Adjuntar el .deb a la release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" hombrebomba_*.deb --clobber
+
+      - name: Guardar el .deb como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: hombrebomba-deb
+          path: hombrebomba_*.deb
