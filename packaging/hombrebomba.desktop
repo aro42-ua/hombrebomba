@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bomberman DCA
+Comment=Juego de bombas hecho con raylib
+Exec=hombrebomba
+Icon=hombrebomba
+Terminal=false
+Categories=Game;ArcadeGame;

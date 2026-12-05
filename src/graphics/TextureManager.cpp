@@ -3,6 +3,22 @@
 
 std::unordered_map<std::string, Texture2D> TextureManager::textures;
 
+// Carpeta donde se instalan los recursos al empaquetar (make install / .deb).
+// El Makefile la define con -DASSETS_DIR; este valor es solo por si se compila
+// sin el Makefile.
+#ifndef ASSETS_DIR
+#define ASSETS_DIR "/usr/share/hombrebomba/assets"
+#endif
+
+// Si existe assets/ en el directorio actual (se ejecuta desde el repositorio)
+// se usa esa; si no, la de instalacion. Asi funciona igual al desarrollar y
+// con el juego instalado desde el paquete.
+static std::string rutaAsset(const std::string& relativa) {
+    static const std::string base =
+        DirectoryExists("assets") ? std::string("assets") : std::string(ASSETS_DIR);
+    return base + "/" + relativa;
+}
+
 void TextureManager::load(const std::string& id,
                           const std::string& path) {
 
@@ -10,11 +26,12 @@ void TextureManager::load(const std::string& id,
         return;
     }
 
-    Texture2D texture = LoadTexture(path.c_str());
+    const std::string ruta = rutaAsset(path);
+    Texture2D texture = LoadTexture(ruta.c_str());
 
     if (texture.id == 0) {
         throw std::runtime_error(
-            "No se ha podido cargar la textura: " + path
+            "No se ha podido cargar la textura: " + ruta
         );
     }
 
@@ -39,28 +56,28 @@ const Texture2D& TextureManager::get(const std::string& id) {
 void TextureManager::loadAll() {
 
     // Jugadores
-    load("jugador1", "assets/jugadores/jugador1.png");
-    load("jugador2", "assets/jugadores/jugador2.png");
-    load("jugador3", "assets/jugadores/jugador3.png");
-    load("jugador4", "assets/jugadores/jugador4.png");
+    load("jugador1", "jugadores/jugador1.png");
+    load("jugador2", "jugadores/jugador2.png");
+    load("jugador3", "jugadores/jugador3.png");
+    load("jugador4", "jugadores/jugador4.png");
 
     // Enemigos
-    load("esqueleto", "assets/enemigos/esqueleto.png");
-    load("murcielago", "assets/enemigos/murcielago.png");
+    load("esqueleto", "enemigos/esqueleto.png");
+    load("murcielago", "enemigos/murcielago.png");
 
     // Escenario
-    load("terreno", "assets/escenario/terrenoAtlas.png");
+    load("terreno", "escenario/terrenoAtlas.png");
 
     // Objetos
-    load("bomba", "assets/objetos/bomba.png");
-    load("powerups", "assets/objetos/powerups.png");
+    load("bomba", "objetos/bomba.png");
+    load("powerups", "objetos/powerups.png");
 
     // Efectos
-    load("explosion", "assets/efectos/explosion.png");
+    load("explosion", "efectos/explosion.png");
 
     // Fondos de los menús
-    load("fondo_menu", "assets/fondos/menu_principal.png");
-    load("fondo_submenu", "assets/fondos/menu_secundario.png");
+    load("fondo_menu", "fondos/menu_principal.png");
+    load("fondo_submenu", "fondos/menu_secundario.png");
 }
 
 void TextureManager::unloadAll() {

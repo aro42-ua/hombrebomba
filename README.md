@@ -112,6 +112,31 @@ Cada programa necesita sus propios ficheros de `src/`; el resto del comando es i
 
 En Windows se cambian las librerías del final igual que al compilar el juego. Cada programa devuelve 0 si todo pasa.
 
+## Instalar y empaquetar (.deb)
+
+El juego se distribuye como paquete `.deb` para Debian/Ubuntu. Cada release publicada en GitHub lo genera automáticamente con la acción [`.github/workflows/release-deb.yml`](.github/workflows/release-deb.yml) y lo adjunta a la release. El tag de la release tiene que ser del tipo `v1.2.3`, porque de ahí sale la versión del paquete.
+
+Para instalar un paquete descargado:
+
+```bash
+sudo apt install ./hombrebomba_2.0.0_amd64.deb
+hombrebomba            # o desde el menú de aplicaciones: "Bomberman DCA"
+sudo apt remove hombrebomba
+```
+
+Para generarlo a mano (necesita `libraylib.a` en `vendor/lib/`):
+
+```bash
+make dist VERSION=2.0.0      # crea hombrebomba_2.0.0_amd64.deb
+```
+
+Otras reglas del Makefile:
+
+- `sudo make install` / `sudo make uninstall`: instala o desinstala el juego directamente en `/usr`.
+- `make install DESTDIR=/tmp/prueba`: instala en otra carpeta, sin tocar el sistema.
+
+Una vez instalado, el ejecutable está en `/usr/games/hombrebomba` y los recursos en `/usr/share/hombrebomba/assets/`. Si en la carpeta desde la que se lanza el juego hay una carpeta `assets/`, se usa esa en su lugar, así que ejecutarlo desde el repositorio sigue funcionando igual.
+
 ## Cómo trabajamos
 
 Seguimos **GitHub Flow**. `main` está protegida, tiene que compilar siempre y solo se cambia mediante pull request. No asignamos revisores: antes de hacer merge, el autor de la PR repasa la lista de comprobaciones de la plantilla de PR. Las PR se integran con *merge commit*.
