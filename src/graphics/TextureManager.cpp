@@ -57,6 +57,10 @@ void TextureManager::loadAll() {
 
     // Efectos
     load("explosion", "assets/efectos/explosion.png");
+
+    // Fondos de los menús
+    load("fondo_menu", "assets/fondos/menu_principal.png");
+    load("fondo_submenu", "assets/fondos/menu_secundario.png");
 }
 
 void TextureManager::unloadAll() {

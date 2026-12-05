@@ -20,6 +20,7 @@ private:
     void renderNiveles() const;
 
     unsigned int semilla;
+    float tiempo = 0.0f;  // reloj para las animaciones del menú
     int opcionSeleccionada = 0;
     bool mostrandoCreditos = false;
 

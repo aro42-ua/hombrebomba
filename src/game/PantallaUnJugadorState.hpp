@@ -7,8 +7,9 @@
 //
 //   NivelSuperado  ENTER: siguiente nivel con las mismas vidas
 //   VidaPerdida    ENTER: repite el nivel con las vidas que quedan
-//   GameOver       ENTER: repite el nivel con todas las vidas
-//                  RETROCESO: vuelve al menú
+//   GameOver       Flechas eligen entre "Reintentar" (repite el nivel con
+//                  todas las vidas) y "Volver al menu"; ENTER confirma.
+//                  RETROCESO: vuelve al menú directamente
 //   Victoria       ENTER: vuelve al menú (se han superado todos los niveles)
 // ---------------------------------------------------------------------------
 #include <core/GameState.hpp>
@@ -38,9 +39,15 @@ public:
 private:
     void jugarNivel(int numero, int vidasPartida);
     void volverAlMenu();
+    void renderNivelSuperado() const;
+    void renderVidaPerdida() const;
+    void renderGameOver() const;
+    void renderVictoria() const;
 
     TipoPantallaUnJugador tipo;
     int nivel;
     int vidas;
     unsigned int semilla;
+    float tiempo = 0.0f;  // reloj para las animaciones de la pantalla
+    int opcionGameOver = 0;  // 0: reintentar, 1: volver al menú
 };
