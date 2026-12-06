@@ -40,7 +40,29 @@ Copia `libraylib.a` a `vendor/lib/` de este repositorio. La carpeta `raylib/` cl
 - **Linux (Ubuntu 24.04, como en los laboratorios):** si el enlazado falla, instala las dependencias con `sudo apt install xorg-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev`.
 - **Windows:** con [w64devkit](https://github.com/skeeto/w64devkit) o MinGW-w64, el mismo `make` funciona desde su terminal (en MinGW puede llamarse `mingw32-make`).
 
-## Compilar y ejecutar
+## Compilar con CMake (Linux y Windows)
+
+El proyecto se configura con CMake (`CMakeLists.txt` en la raíz, en `src/` y en `tests/`). Si raylib no está instalada, CMake la descarga y la compila con el proyecto (`FetchContent`), así que no hace falta preparar `vendor/lib/`. Se compila fuera del código fuente, en `build/`:
+
+```bash
+cmake -B build              # Linux
+cmake -B build -G "MinGW Makefiles"   # Windows con MinGW
+cmake --build build         # compilar (igual en los dos sistemas)
+```
+
+El juego y las pruebas quedan en `build/bin/`. Se ejecutan desde la raíz del repositorio, para que el juego encuentre `assets/`:
+
+```bash
+./build/bin/bomberman          # Windows: .\build\bin\bomberman.exe
+./build/bin/test_tablero       # y lo mismo con el resto de pruebas
+```
+
+- **Linux:** `sudo apt install cmake g++ git libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`.
+- **Windows:** `winget install Kitware.CMake` y `winget install BrechtSanders.WinLibs.POSIX.UCRT` (MinGW). Después, abre una terminal nueva.
+
+Al añadir un `.cpp` nuevo hay que incluirlo en `src/CMakeLists.txt` (o en `tests/CMakeLists.txt` si es una prueba).
+
+## Compilar y ejecutar con make
 
 Se compila con el `Makefile` de la raíz (en Windows, `mingw32-make` si `make` no existe). Detecta solo el sistema operativo y todos los `.cpp` de `src/` y sus subcarpetas, así que no hay que tocarlo al añadir ficheros; solo recompila lo que ha cambiado, incluidas las cabeceras.
 
