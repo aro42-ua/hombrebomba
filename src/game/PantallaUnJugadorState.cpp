@@ -5,7 +5,7 @@
 #include <game/Niveles.hpp>
 #include <game/Constantes.hpp>
 #include <graphics/EstiloUI.hpp>
-#include <graphics/TextureManager.hpp>
+#include <graphics/ResourceManager.hpp>
 #include <cmath>
 #include <memory>
 
@@ -60,7 +60,7 @@ namespace {
             DrawCircle(static_cast<int>(x) + 3, cy + 4, radio, { 0, 0, 0, 120 });
             DrawCircle(static_cast<int>(x), cy, radio + 3.0f, borde);
             DrawCircle(static_cast<int>(x), cy, radio, relleno);
-            DrawText(texto, static_cast<int>(x) - MeasureText(texto, 24) / 2, cy - 11, 24, colorTexto);
+            ui::dibujarTexto(texto, static_cast<int>(x) - ui::medirTexto(texto, 24) / 2, cy - 11, 24, colorTexto);
         }
     }
 
@@ -68,19 +68,19 @@ namespace {
     // también las perdidas: en gris, tachadas, y la última parpadeando.
     void dibujarVidas(int vidas, int cy, float tiempo, int huecos)
     {
-        const Texture2D& textura = TextureManager::get("jugador1");
+        const Texture2D& textura = ResourceManager::instance().texture("jugador1");
         const float anchoFrame = textura.width / 4.0f;
         const float altoFrame = textura.height / 4.0f;
         constexpr float LADO = 58.0f;
         constexpr float SEPARACION = 54.0f;
 
         const char* etiqueta = "Vidas";
-        const int anchoEtiqueta = MeasureText(etiqueta, 24);
+        const int anchoEtiqueta = ui::medirTexto(etiqueta, 24);
         const float anchoTotal = anchoEtiqueta + 16.0f + SEPARACION * huecos;
         float x = ANCHO_VENTANA / 2.0f - anchoTotal / 2.0f;
 
-        DrawText(etiqueta, static_cast<int>(x) + 2, cy - 10, 24, { 0, 0, 0, 140 });
-        DrawText(etiqueta, static_cast<int>(x), cy - 12, 24, RAYWHITE);
+        ui::dibujarTexto(etiqueta, static_cast<int>(x) + 2, cy - 10, 24, { 0, 0, 0, 140 });
+        ui::dibujarTexto(etiqueta, static_cast<int>(x), cy - 12, 24, RAYWHITE);
         x += anchoEtiqueta + 16.0f;
 
         for (int i = 0; i < huecos; ++i) {
@@ -111,7 +111,7 @@ namespace {
     {
         constexpr float DURACION = 2.4f;
         const float t = std::fmod(tiempo, DURACION) / DURACION;  // 0..1
-        const Texture2D& textura = TextureManager::get("jugador1");
+        const Texture2D& textura = ResourceManager::instance().texture("jugador1");
         const float anchoFrame = textura.width / 4.0f;
         const float altoFrame = textura.height / 4.0f;
 
@@ -132,7 +132,7 @@ namespace {
     // Enemigo de frente, animado y dando saltitos (los enemigos celebran).
     void dibujarEnemigoBailando(const char* id, float cx, float pieY, float lado, float tiempo)
     {
-        const Texture2D& textura = TextureManager::get(id);
+        const Texture2D& textura = ResourceManager::instance().texture(id);
         const float anchoFrame = textura.width / 4.0f;
         const float altoFrame = textura.height / 4.0f;
         const int frame = static_cast<int>(tiempo * 7.0f) % 4;
@@ -153,7 +153,7 @@ namespace {
     // Murciélago que cruza la pantalla de izquierda a derecha en bucle.
     void dibujarMurcielagoVolando(float y, float velocidad, float desfase, float tiempo)
     {
-        const Texture2D& textura = TextureManager::get("murcielago");
+        const Texture2D& textura = ResourceManager::instance().texture("murcielago");
         const float anchoFrame = textura.width / 4.0f;
         const float altoFrame = textura.height / 4.0f;
         constexpr float LADO = 64.0f;
@@ -375,7 +375,7 @@ void PantallaUnJugadorState::renderGameOver() const
 
     ui::dibujarPanel({ ANCHO_VENTANA / 2.0f - 270.0f, 190.0f, 540.0f, 236.0f });
 
-    ui::dibujarTextoSombra("Has caido en", 206, 20, LIGHTGRAY);
+    ui::dibujarTextoSombra("Has caído en", 206, 20, LIGHTGRAY);
     ui::dibujarTextoSombra(TextFormat("Nivel %d: %s", nivel, getNivel(nivel).nombre),
                            232, 28, { 255, 140, 120, 255 });
     dibujarProgreso(nivel - 1, 302, tiempo, true);
@@ -385,8 +385,8 @@ void PantallaUnJugadorState::renderGameOver() const
     dibujarVidas(0, 384, tiempo, VIDAS_INICIALES);
 
     ui::dibujarBoton("Reintentar", 492, 300.0f, 50.0f, opcionGameOver == 0, tiempo);
-    ui::dibujarBoton("Volver al menu", 558, 300.0f, 50.0f, opcionGameOver == 1, tiempo);
-    ui::dibujarTextoSombra("Flechas y ENTER, RETROCESO para volver al menu",
+    ui::dibujarBoton("Volver al menú", 558, 300.0f, 50.0f, opcionGameOver == 1, tiempo);
+    ui::dibujarTextoSombra("Flechas y ENTER, RETROCESO para volver al menú",
                            ALTO_VENTANA - 44, 18, LIGHTGRAY);
 }
 
@@ -415,8 +415,8 @@ void PantallaUnJugadorState::renderVictoria() const
                { ANCHO_VENTANA / 2.0f + 230.0f, 404.0f }, 2.0f, { 98, 108, 156, 120 });
     dibujarVidas(vidas, 446, tiempo, vidas);
 
-    ui::dibujarBoton("Volver al menu", 552, 300.0f, 52.0f, true, tiempo);
-    ui::dibujarTextoSombra("Pulsa ENTER para volver al menu", ALTO_VENTANA - 44, 18, LIGHTGRAY);
+    ui::dibujarBoton("Volver al menú", 552, 300.0f, 52.0f, true, tiempo);
+    ui::dibujarTextoSombra("Pulsa ENTER para volver al menú", ALTO_VENTANA - 44, 18, LIGHTGRAY);
 }
 
 void PantallaUnJugadorState::render()

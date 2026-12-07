@@ -4,7 +4,7 @@
 #include <entities/Enemigo.hpp>
 #include <game/Constantes.hpp>
 #include <cmath>
-#include <graphics/TextureManager.hpp>
+#include <graphics/ResourceManager.hpp>
 
 namespace {
     constexpr int FRAMES_ENEMIGO = 4;
@@ -256,7 +256,7 @@ void Enemigo::render() const
     if (!vivo) return;
 
     const Texture2D& textura =
-        TextureManager::get(
+        ResourceManager::instance().texture(
             tipo == TipoEnemigo::Globo
                 ? "murcielago"
                 : "esqueleto"

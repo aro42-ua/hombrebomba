@@ -4,7 +4,7 @@
 #include <core/StateMachine.hpp>
 #include <game/Constantes.hpp>
 #include <graphics/EstiloUI.hpp>
-#include <graphics/TextureManager.hpp>
+#include <graphics/ResourceManager.hpp>
 #include <cmath>
 #include <memory>
 
@@ -36,16 +36,16 @@ namespace {
                          { 255, 255, 255, 70 });
 
         const int tamano = alto > 80.0f ? 56 : 40;
-        const int x = static_cast<int>(cx) - MeasureText(numero, tamano) / 2;
+        const int x = static_cast<int>(cx) - ui::medirTexto(numero, tamano) / 2;
         const int y = static_cast<int>(bloque.y + alto / 2.0f) - tamano / 2 + 4;
-        DrawText(numero, x + 3, y + 3, tamano, { 0, 0, 0, 90 });
-        DrawText(numero, x, y, tamano, { 255, 255, 255, 230 });
+        ui::dibujarTexto(numero, x + 3, y + 3, tamano, { 0, 0, 0, 90 });
+        ui::dibujarTexto(numero, x, y, tamano, { 255, 255, 255, 230 });
     }
 
     // Jugador quieto en gris: el que ha perdido (o los dos, si es empate).
     void dibujarJugadorDerrotado(const char* id, float cx, float pieY, float tiempo)
     {
-        const Texture2D& textura = TextureManager::get(id);
+        const Texture2D& textura = ResourceManager::instance().texture(id);
         const float anchoFrame = textura.width / 4.0f;
         const float altoFrame = textura.height / 4.0f;
         // Se balancea despacio, cabizbajo.
@@ -99,10 +99,10 @@ namespace {
     void dibujarNombre(const char* texto, float cx, Color color)
     {
         const int tamano = 22;
-        const int x = static_cast<int>(cx) - MeasureText(texto, tamano) / 2;
+        const int x = static_cast<int>(cx) - ui::medirTexto(texto, tamano) / 2;
         const int y = static_cast<int>(BASE_PODIO) + 14;
-        DrawText(texto, x + 2, y + 2, tamano, ui::SOMBRA);
-        DrawText(texto, x, y, tamano, color);
+        ui::dibujarTexto(texto, x + 2, y + 2, tamano, ui::SOMBRA);
+        ui::dibujarTexto(texto, x, y, tamano, color);
     }
 }
 
@@ -166,7 +166,7 @@ void GameOverState::render()
         // Empate: los dos caen a la vez. Sin celebración y con tono frío.
         ui::dibujarTinte({ 20, 24, 40, 120 }, 180);
         ui::dibujarTitulo("EMPATE", 50, 72, tiempo);
-        ui::dibujarTextoSombra("Los dos jugadores han caido a la vez", 136, 22, RAYWHITE);
+        ui::dibujarTextoSombra("Los dos jugadores han caído a la vez", 136, 22, RAYWHITE);
 
         constexpr float ALTO = 80.0f;
         dibujarBloquePodio(xJ1, ALTO, "=", { 110, 116, 140, 255 }, { 50, 54, 72, 255 });
@@ -181,7 +181,7 @@ void GameOverState::render()
 
         const bool ganaJ1 = ganador == 1;
         ui::dibujarTitulo(ganaJ1 ? "GANA EL JUGADOR 1" : "GANA EL JUGADOR 2", 50, 52, tiempo);
-        ui::dibujarTextoSombra("Ultimo jugador en pie", 124, 22,
+        ui::dibujarTextoSombra("El último jugador en pie", 124, 22,
                                ganaJ1 ? COLOR_J1 : COLOR_J2);
 
         constexpr float ALTO_GANADOR = 120.0f;
@@ -211,8 +211,8 @@ void GameOverState::render()
     dibujarNombre("JUGADOR 2", xJ2, COLOR_J2);
 
     ui::dibujarBoton("Jugar de nuevo", 534, 300.0f, 50.0f, opcion == 0, tiempo);
-    ui::dibujarBoton("Volver al menu", 598, 300.0f, 50.0f, opcion == 1, tiempo);
-    ui::dibujarTextoSombra("Flechas y ENTER, RETROCESO para volver al menu",
+    ui::dibujarBoton("Volver al menú", 598, 300.0f, 50.0f, opcion == 1, tiempo);
+    ui::dibujarTextoSombra("Flechas y ENTER, RETROCESO para volver al menú",
                            ALTO_VENTANA - 32, 18, LIGHTGRAY);
 
     EndDrawing();

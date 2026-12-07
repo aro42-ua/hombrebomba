@@ -143,10 +143,10 @@ void MenuState::render()
 
     if (mostrandoCreditos) {
         dibujarFondo("fondo_submenu");
-        dibujarTitulo("CREDITOS", 120, TAMANO_SUBTITULO, tiempo);
+        dibujarTitulo("CRÉDITOS", 120, TAMANO_SUBTITULO, tiempo);
         dibujarPanel({ ANCHO_VENTANA / 2.0f - 260.0f, 220.0f, 520.0f, 180.0f });
         dibujarTextoSombra("Bomberman DCA", 245, TAMANO_OPCION + 4, AMARILLO);
-        dibujarTextoSombra("Desarrollo: Angel, Samuel, Antonio y Abel",
+        dibujarTextoSombra("Desarrollo: Ángel, Samuel, Antonio y Abel",
                               310, 18, RAYWHITE);
         dibujarTextoSombra("Hecho con raylib", 350, 18, LIGHTGRAY);
         dibujarBoton("Volver", 470, 220.0f, 46.0f, true, tiempo);
@@ -168,7 +168,7 @@ void MenuState::render()
     const char* opciones[CANTIDAD_OPCIONES] = {
         "1 jugador",
         "2 jugadores",
-        "Creditos",
+        "Créditos",
         "Salir"
     };
     const int inicioY = 260;

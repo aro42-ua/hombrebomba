@@ -5,8 +5,9 @@
 #include <chrono>
 #include <ctime>
 #include <cstdlib>
-#include <graphics/TextureManager.hpp>
-#include <exception>
+#include <graphics/ResourceManager.hpp>
+#include <string>
+#include <vector>
 #include <iostream>
 
 extern "C" {
@@ -21,16 +22,14 @@ int main(int argc, char* argv[])
     InitWindow(ANCHO_VENTANA, ALTO_VENTANA, "Bomberman DCA");
     SetTargetFPS(60);
 
-    try {
-        TextureManager::loadAll();
-    }
-    catch (const std::exception& e) {
-        std::cerr << "Error al cargar los recursos graficos: "
-              << e.what() << std::endl;
-
-        TextureManager::unloadAll();
+    // Los recursos se cargan bajo demanda (ResourceManager), así que aquí
+    // solo se comprueba que estén todos los ficheros, sin leerlos.
+    const std::vector<std::string> faltan = ResourceManager::instance().missingFiles();
+    if (!faltan.empty()) {
+        for (const std::string& ruta : faltan) {
+            std::cerr << "Falta el recurso: " << ruta << std::endl;
+        }
         CloseWindow();
-
         return EXIT_FAILURE;
     }
 
@@ -57,7 +56,7 @@ int main(int argc, char* argv[])
         state_machine.getCurrentState()->render();       
     }
 
-    TextureManager::unloadAll();
+    ResourceManager::instance().unloadAll();
 
     CloseWindow();
     return 0;

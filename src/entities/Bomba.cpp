@@ -1,6 +1,6 @@
 #include <entities/Bomba.hpp>
 #include <game/Constantes.hpp>
-#include <graphics/TextureManager.hpp>
+#include <graphics/ResourceManager.hpp>
 #include <algorithm>
 
 namespace {
@@ -85,7 +85,7 @@ void Bomba::dibujar() const {
     if (fase == Fase::CuentaAtras) {
 
         const Texture2D& textura =
-            TextureManager::get("bomba");
+            ResourceManager::instance().texture("bomba");
 
         int frameActual = std::clamp(
             static_cast<int>(
@@ -131,7 +131,7 @@ void Bomba::dibujar() const {
     }
 
         const Texture2D& textura =
-        TextureManager::get("explosion");
+        ResourceManager::instance().texture("explosion");
 
     int frameActual;
 

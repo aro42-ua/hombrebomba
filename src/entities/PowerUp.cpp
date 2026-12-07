@@ -6,7 +6,7 @@
 // ---------------------------------------------------------------------------
 #include <entities/PowerUp.hpp>
 #include <random>
-#include <graphics/TextureManager.hpp>
+#include <graphics/ResourceManager.hpp>
 
 // Margen para no confundir la explosión que destapa el power-up con una
 // posterior: la primera dura DURACION_EXPLOSION desde el mismo fotograma.
@@ -160,7 +160,7 @@ static const char* letraDe(TipoPowerUp tipo)
 void GestorPowerUps::dibujar() const
 {
     const Texture2D& textura =
-        TextureManager::get("powerups");
+        ResourceManager::instance().texture("powerups");
 
     for (const PowerUp& p : powerUps) {
 

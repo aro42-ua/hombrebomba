@@ -1,5 +1,5 @@
 #include <graphics/EstiloUI.hpp>
-#include <graphics/TextureManager.hpp>
+#include <graphics/ResourceManager.hpp>
 #include <game/Constantes.hpp>
 #include <cmath>
 
@@ -16,36 +16,61 @@ constexpr Color BOTON_ACTIVO_BRILLO = { 252, 176, 52, 255 };
 constexpr Color BOTON_ACTIVO_BORDE  = { 255, 236, 140, 255 };
 }
 
+// Tamaño real de la fuente del juego para un `tamano` pensado para la
+// fuente por defecto de raylib (la que usa DrawText). Press Start 2P es más
+// ancha, así que se reduce al 60 % y se ajusta a múltiplos de 4 px, que es
+// lo que mantiene nítidos los píxeles de la fuente.
+float tamanoFuente(int tamano)
+{
+    const int ajustado = static_cast<int>(std::lround(tamano * 0.6f / 4.0f)) * 4;
+    return static_cast<float>(ajustado < 8 ? 8 : ajustado);
+}
+
+int medirTexto(const char* texto, int tamano)
+{
+    const Font& fuente = ResourceManager::instance().font("principal");
+    return static_cast<int>(MeasureTextEx(fuente, texto, tamanoFuente(tamano), 0.0f).x);
+}
+
+void dibujarTexto(const char* texto, int x, int y, int tamano, Color color)
+{
+    const Font& fuente = ResourceManager::instance().font("principal");
+    const float tam = tamanoFuente(tamano);
+    // Se centra en vertical dentro del alto que ocupaba el texto original.
+    const float yCentrada = y + (tamano - tam) / 2.0f;
+    DrawTextEx(fuente, texto, { static_cast<float>(x), yCentrada }, tam, 0.0f, color);
+}
+
 // Texto centrado con sombra paralela, para que se lea sobre el fondo.
 void dibujarTextoSombra(const char* texto, int y, int tamano, Color color)
 {
     const int desplazamiento = tamano >= 30 ? 3 : 2;
-    const int x = ANCHO_VENTANA / 2 - MeasureText(texto, tamano) / 2;
-    DrawText(texto, x + desplazamiento, y + desplazamiento, tamano, SOMBRA);
-    DrawText(texto, x, y, tamano, color);
+    const int x = ANCHO_VENTANA / 2 - medirTexto(texto, tamano) / 2;
+    dibujarTexto(texto, x + desplazamiento, y + desplazamiento, tamano, SOMBRA);
+    dibujarTexto(texto, x, y, tamano, color);
 }
 
 // Título grande con contorno oscuro, sombra y un ligero balanceo.
 void dibujarTitulo(const char* texto, int y, int tamano, float tiempo,
                    const PaletaTitulo& paleta)
 {
-    const int ancho = MeasureText(texto, tamano);
+    const int ancho = medirTexto(texto, tamano);
     const int x = ANCHO_VENTANA / 2 - ancho / 2;
     const int yAnimada = y + static_cast<int>(std::sin(tiempo * 2.0f) * 4.0f);
 
-    DrawText(texto, x + 6, yAnimada + 7, tamano, { 0, 0, 0, 160 });
+    dibujarTexto(texto, x + 6, yAnimada + 7, tamano, { 0, 0, 0, 160 });
     for (int dx = -4; dx <= 4; dx += 2) {
         for (int dy = -4; dy <= 4; dy += 2) {
-            DrawText(texto, x + dx, yAnimada + dy, tamano, paleta.contorno);
+            dibujarTexto(texto, x + dx, yAnimada + dy, tamano, paleta.contorno);
         }
     }
-    DrawText(texto, x, yAnimada + 3, tamano, paleta.relieve);
-    DrawText(texto, x, yAnimada, tamano, paleta.relleno);
+    dibujarTexto(texto, x, yAnimada + 3, tamano, paleta.relieve);
+    dibujarTexto(texto, x, yAnimada, tamano, paleta.relleno);
 }
 
 void dibujarFondo(const char* id)
 {
-    const Texture2D& fondo = TextureManager::get(id);
+    const Texture2D& fondo = ResourceManager::instance().texture(id);
     DrawTexturePro(
         fondo,
         { 0.0f, 0.0f, static_cast<float>(fondo.width), static_cast<float>(fondo.height) },
@@ -59,7 +84,7 @@ void dibujarFondo(const char* id)
 // Bomba animada (mecha encendida) que señala el botón activo.
 void dibujarBombaIndicador(float cx, float cy, float lado, float tiempo)
 {
-    const Texture2D& bomba = TextureManager::get("bomba");
+    const Texture2D& bomba = ResourceManager::instance().texture("bomba");
     const float anchoFrame = bomba.width / 4.0f;
     const int frame = static_cast<int>(tiempo * 6.0f) % 3;
     const float rebote = std::fabs(std::sin(tiempo * 5.0f)) * 4.0f;
@@ -120,9 +145,9 @@ void dibujarBoton(const char* texto, int cy, float ancho, float alto,
     const int tamano = seleccionado ? TAMANO_OPCION + 2 : TAMANO_OPCION;
     const int yTexto = cy - tamano / 2 + 1;
     if (seleccionado) {
-        const int x = ANCHO_VENTANA / 2 - MeasureText(texto, tamano) / 2;
-        DrawText(texto, x + 2, yTexto + 2, tamano, { 110, 44, 0, 255 });
-        DrawText(texto, x, yTexto, tamano, WHITE);
+        const int x = ANCHO_VENTANA / 2 - medirTexto(texto, tamano) / 2;
+        dibujarTexto(texto, x + 2, yTexto + 2, tamano, { 110, 44, 0, 255 });
+        dibujarTexto(texto, x, yTexto, tamano, WHITE);
 
         dibujarBombaIndicador(caja.x - 30.0f, static_cast<float>(cy), 44.0f, tiempo);
         dibujarBombaIndicador(caja.x + caja.width + 30.0f, static_cast<float>(cy), 44.0f,
@@ -164,7 +189,7 @@ void dibujarConfeti(float tiempo)
 // Jugador de frente, saltando de alegría.
 void dibujarJugadorSaltando(const char* id, float cx, float pieY, float lado, float tiempo)
 {
-    const Texture2D& textura = TextureManager::get(id);
+    const Texture2D& textura = ResourceManager::instance().texture(id);
     const float anchoFrame = textura.width / 4.0f;
     const float altoFrame = textura.height / 4.0f;
     const int frame = static_cast<int>(tiempo * 8.0f) % 4;
