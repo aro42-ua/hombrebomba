@@ -9,7 +9,7 @@
 #include <cstdlib>  // std::abs
 #include <entities/Jugador.hpp>
 #include <entities/Bomba.hpp>
-#include <graphics/TextureManager.hpp>
+#include <graphics/ResourceManager.hpp>
 
 // ---------------------------------------------------------------------------
 // Constantes internas y dibujado de texturas
@@ -476,7 +476,7 @@ Celda Tablero::pixelACelda(Vector2 p) {
 void Tablero::dibujar() const {
 
     const Texture2D& textura =
-        TextureManager::get("terreno");
+        ResourceManager::instance().texture("terreno");
 
     for (int fila = 0; fila < FILAS; fila++) {
         for (int col = 0; col < COLUMNAS; col++) {

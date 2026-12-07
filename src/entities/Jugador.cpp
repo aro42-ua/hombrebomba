@@ -1,6 +1,6 @@
 #include <entities/Jugador.hpp>
 #include <board/Tablero.hpp>
-#include <graphics/TextureManager.hpp>
+#include <graphics/ResourceManager.hpp>
 #include <cmath>
 
 namespace {
@@ -118,7 +118,7 @@ void Jugador::update(float deltaTime, const Tablero& tablero, const std::vector<
 void Jugador::render() const {
 
     const Texture2D& textura =
-        TextureManager::get(texturaId);
+        ResourceManager::instance().texture(texturaId);
 
     float anchoFrame =
         static_cast<float>(textura.width) / FRAMES_JUGADOR;

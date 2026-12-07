@@ -14,7 +14,7 @@ add_library(hombrebomba_core STATIC
     game/PantallaUnJugadorState.cpp
     game/ResultadoPartida.cpp
     graphics/EstiloUI.cpp
-    graphics/TextureManager.cpp
+    graphics/ResourceManager.cpp
 )
 
 target_include_directories(hombrebomba_core PUBLIC ${PROJECT_SOURCE_DIR}/src)

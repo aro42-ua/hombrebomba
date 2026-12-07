@@ -106,6 +106,17 @@ Al romper un bloque puede aparecer un power-up: B da una bomba más a la vez, F 
 
 En cada partida hay tres enemigos. Los globos (círculos) pasean al azar y el perseguidor (rombo) huye de las bombas y va a por el jugador que tenga cerca. Tocar a un enemigo elimina al jugador, y una llama elimina al enemigo. Cómo funciona su IA está en `docs/ia-enemigos.md`.
 
+## Recursos gráficos
+
+Las texturas y las fuentes se piden al gestor de recursos, `ResourceManager` (`src/graphics/`):
+
+- Hay **una sola instancia** (Singleton): `ResourceManager::instance()`.
+- Carga **bajo demanda**: cada fichero se lee del disco la primera vez que se pide y queda en caché, así que nunca se lee dos veces. Una pantalla que no usa un recurso no lo carga.
+- El catálogo (id → fichero de `assets/`) está al principio de `ResourceManager.cpp`. Para añadir un recurso basta con una línea allí y pedirlo por su id: `ResourceManager::instance().texture("bomba")` o `.font("principal")`.
+- Al arrancar, el juego solo comprueba que existen todos los ficheros del catálogo (sin cargarlos) y avisa si falta alguno.
+
+El texto de las pantallas usa la fuente **Press Start 2P** (`assets/fuentes/`, licencia SIL Open Font License, en `assets/fuentes/OFL.txt`) mediante `ui::dibujarTexto` y `ui::medirTexto` (`EstiloUI`), que admiten tildes, ñ, ¡ y ¿. Los textos de depuración (F1) siguen con la fuente por defecto de raylib.
+
 ## Pruebas
 
 Las pruebas automáticas están en `tests/` y se compilan aparte del juego (no abren ventana). Cada `tests/*.cpp` es un ejecutable en `bin/`, y `make test` los compila y ejecuta todos (se detiene en el primero que falla):
@@ -131,6 +142,7 @@ Cada programa necesita sus propios ficheros de `src/`; el resto del comando es i
 | `tests/test_resultado_partida.cpp` | `game/ResultadoPartida.cpp` |
 | `tests/test_powerups.cpp` | `entities/PowerUp.cpp entities/Jugador.cpp entities/Bomba.cpp board/Tablero.cpp` |
 | `tests/test_ia_enemigos.cpp` | `entities/Enemigo.cpp ai/IAEnemigo.cpp board/Tablero.cpp` |
+| `tests/test_recursos.cpp` | `graphics/ResourceManager.cpp` |
 
 En Windows se cambian las librerías del final igual que al compilar el juego. Cada programa devuelve 0 si todo pasa.
 

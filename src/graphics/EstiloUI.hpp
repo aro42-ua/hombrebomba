@@ -30,7 +30,17 @@ struct PaletaTitulo {
 constexpr PaletaTitulo TITULO_ORO  = { { 255, 214, 64, 255 }, { 230, 90, 20, 255 }, { 60, 20, 8, 255 } };
 constexpr PaletaTitulo TITULO_ROJO = { { 255, 92, 72, 255 }, { 150, 16, 24, 255 }, { 36, 4, 8, 255 } };
 
-// Textura de fondo (id del TextureManager) estirada a toda la ventana.
+// --- Texto con la fuente del juego (Press Start 2P) ------------------------
+// `tamano` usa la misma escala que DrawText/MeasureText de raylib, para poder
+// sustituirlas sin rehacer las posiciones de cada pantalla.
+
+// Ancho en píxeles de `texto` dibujado con dibujarTexto.
+int medirTexto(const char* texto, int tamano);
+
+// Dibuja `texto` con la esquina superior izquierda en (x, y).
+void dibujarTexto(const char* texto, int x, int y, int tamano, Color color);
+
+// Textura de fondo (id del ResourceManager) estirada a toda la ventana.
 void dibujarFondo(const char* id);
 
 // Texto centrado horizontalmente con sombra paralela.
