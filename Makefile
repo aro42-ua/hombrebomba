@@ -52,7 +52,7 @@ CXX      := g++
 CXXFLAGS := -std=c++17 -Wall
 CPPFLAGS := $(addprefix -I,$(INC_DIRS))
 # Donde busca el juego los recursos cuando no hay assets/ en el directorio
-# actual (juego instalado). Ver src/graphics/TextureManager.cpp
+# actual (juego instalado). Ver src/graphics/ResourceManager.cpp
 CPPFLAGS += -DASSETS_DIR='"$(DATADIR)/assets"'
 LDFLAGS  := $(addprefix -L,$(LIB_DIRS))
 # Genera build/**.d con las cabeceras de cada .cpp: si cambia un .hpp se
@@ -112,7 +112,7 @@ clean:
 # make install DESTDIR=/tmp/prueba
 install: $(TARGET)
 	install -Dm755 $(TARGET) $(DESTDIR)$(BINDIR)/$(PKG)
-	cd assets && find . -type f -name '*.png' \
+	cd assets && find . -type f \( -name '*.png' -o -name '*.ttf' -o -name '*.txt' \) \
 		-exec install -Dm644 {} $(DESTDIR)$(DATADIR)/assets/{} \;
 	install -Dm644 packaging/$(PKG).desktop \
 		$(DESTDIR)$(PREFIX)/share/applications/$(PKG).desktop
