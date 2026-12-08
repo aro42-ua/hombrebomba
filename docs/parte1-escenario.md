@@ -75,7 +75,7 @@ Construye el tablero de una partida nueva a partir de una semilla. Primero guard
 
 El orden es importante: si la zona libre se comprobara antes que el borde, la celda (0,1) —que es vecina de (1,1)— quedaría vacía y el jugador podría salir del tablero por ahí.
 
-Otro detalle relevante es que en las celdas de borde, pilar y zona libre no se consume ningún número aleatorio. De esta forma, la misma semilla genera siempre exactamente el mismo tablero. Esto resulta muy útil para el bugtracking: la semilla se muestra en el modo de depuración (F1) y basta con indicarla en una incidencia para que cualquier miembro del equipo reproduzca el mismo tablero con `bin/bomberman <semilla>`.
+Otro detalle relevante es que en las celdas de borde, pilar y zona libre no se consume ningún número aleatorio. De esta forma, la misma semilla genera siempre exactamente el mismo tablero. Esto resulta muy útil para el bugtracking: la semilla se muestra en el modo de depuración (F1) y basta con indicarla en una incidencia para que cualquier miembro del equipo reproduzca el mismo tablero con `bin/hombrebomba <semilla>`.
 
 ### 4.7 colisiona
 

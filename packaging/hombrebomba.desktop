@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Bomberman DCA
+Name=Hombrebomba
 Comment=Juego de bombas hecho con raylib
 Exec=hombrebomba
 Icon=hombrebomba

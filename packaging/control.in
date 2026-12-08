@@ -7,7 +7,7 @@ Installed-Size: @SIZE@
 Depends: libc6, libstdc++6, libgcc-s1, libx11-6, libgl1
 Maintainer: @MAINTAINER@
 Homepage: https://github.com/aro42-ua/hombrebomba
-Description: Bomberman DCA, juego de bombas en C++ con raylib
- Replica de Bomberman hecha para la asignatura Desarrollo Colaborativo de
+Description: Hombrebomba, juego de bombas en C++ con raylib
+ Juego hecho para la asignatura Desarrollo Colaborativo de
  Aplicaciones (Universidad de Alicante). Incluye modo de un jugador contra
  enemigos con IA y modo de dos jugadores en el mismo teclado.

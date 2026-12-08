@@ -1,4 +1,4 @@
-# Makefile de Bomberman DCA (incidencia #20)
+# Makefile de Hombrebomba (incidencia #20)
 #
 # Estrategia multidirectorio: MONOLITICA. Un unico Makefile en la raiz que
 # descubre los .cpp de todas las carpetas y conoce el grafo de dependencias
@@ -7,7 +7,7 @@
 # proyecto es pequeno: src/ y tests/ comparten includes y librerias.
 #
 # Uso:
-#   make              compila el juego en bin/bomberman (= make all)
+#   make              compila el juego en bin/hombrebomba (= make all)
 #   make test         compila y ejecuta las pruebas de tests/
 #   make clean        borra build/, los ejecutables y los .deb generados
 #   make install      instala el juego en $(DESTDIR)$(PREFIX) (por defecto /usr)
@@ -21,7 +21,7 @@
 # Requiere una shell POSIX (Linux, Git Bash, w64devkit): usa mkdir y rm.
 
 # --- Proyecto: lo unico que hay que tocar al anadir carpetas ---------------
-NAME     := bomberman
+NAME     := hombrebomba
 # Carpetas con codigo del juego (puede haber varias)
 SRC_DIRS := src
 # Fichero con main(): se excluye al enlazar las pruebas, que tienen el suyo
@@ -36,7 +36,7 @@ BIN_DIR  := bin
 # --- Instalacion y empaquetado (.deb) --------------------------------------
 PKG        := hombrebomba
 VERSION    ?= 1.0.0
-MAINTAINER ?= Equipo Bomberman DCA <bomberman-dca@example.com>
+MAINTAINER ?= Equipo Hombrebomba <hombrebomba@example.com>
 # Rutas estandar (GNU): DESTDIR permite instalar en una carpeta de pruebas
 # o en la raiz del paquete sin tocar el sistema
 PREFIX     ?= /usr

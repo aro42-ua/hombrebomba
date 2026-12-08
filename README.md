@@ -1,6 +1,6 @@
-# Bomberman DCA
+# Hombrebomba
 
-Réplica de Bomberman en C++ con [raylib](https://www.raylib.com/), hecha para la asignatura Desarrollo Colaborativo de Aplicaciones del Grado en Ingeniería Informática (Universidad de Alicante).
+Juego de laberintos y bombas en C++ con [raylib](https://www.raylib.com/), hecho para la asignatura Desarrollo Colaborativo de Aplicaciones del Grado en Ingeniería Informática (Universidad de Alicante).
 
 El proyecto parte de la [plantilla oficial de la asignatura](https://github.com/antoniorv6/DCAGII-Game-Template) ([documentación](https://deepwiki.com/antoniorv6/DCAGII-Game-Template)): una máquina de estados (`StateMachine`) en la que cada pantalla del juego es un estado que hereda de `GameState`.
 
@@ -53,7 +53,7 @@ cmake --build build         # compilar (igual en los dos sistemas)
 El juego y las pruebas quedan en `build/bin/`. Se ejecutan desde la raíz del repositorio, para que el juego encuentre `assets/`:
 
 ```bash
-./build/bin/bomberman          # Windows: .\build\bin\bomberman.exe
+./build/bin/hombrebomba          # Windows: .\build\bin\hombrebomba.exe
 ./build/bin/test_tablero       # y lo mismo con el resto de pruebas
 ```
 
@@ -67,10 +67,10 @@ Al añadir un `.cpp` nuevo hay que incluirlo en `src/CMakeLists.txt` (o en `test
 Se compila con el `Makefile` de la raíz (en Windows, `mingw32-make` si `make` no existe). Detecta solo el sistema operativo y todos los `.cpp` de `src/` y sus subcarpetas, así que no hay que tocarlo al añadir ficheros; solo recompila lo que ha cambiado, incluidas las cabeceras.
 
 ```bash
-make            # compila el juego en bin/bomberman (objetivo por defecto, = make all)
+make            # compila el juego en bin/hombrebomba (objetivo por defecto, = make all)
 make -j4        # igual, en paralelo
 make clean      # borra build/ y los ejecutables
-./bin/bomberman
+./bin/hombrebomba
 ```
 
 Es un único Makefile para todas las carpetas (estrategia *monolítica*): `make` ve el grafo de dependencias completo, algo que se pierde con un Makefile por carpeta (*make* recursivo), y el proyecto es lo bastante pequeño como para no necesitarlo. Opciones útiles: `make CXXFLAGS="-std=c++17 -O2"` para optimizar y `make CXX="ccache g++"` para cachear la compilación.
@@ -82,15 +82,15 @@ Sin Makefile, el comando equivalente (Hito 1) sigue valiendo. Si no existe la ca
 Linux:
 
 ```bash
-g++ -o bin/bomberman src/*.cpp src/*/*.cpp -I src/ -I vendor/include/ -L vendor/lib -lraylib -lGL -lm -lpthread -lrt -lX11
-./bin/bomberman
+g++ -o bin/hombrebomba src/*.cpp src/*/*.cpp -I src/ -I vendor/include/ -L vendor/lib -lraylib -lGL -lm -lpthread -lrt -lX11
+./bin/hombrebomba
 ```
 
 Windows:
 
 ```bash
-g++ -o bin/bomberman.exe src/*.cpp src/*/*.cpp -I src/ -I vendor/include/ -L vendor/lib -lraylib -lopengl32 -lgdi32 -lwinmm
-bin/bomberman.exe
+g++ -o bin/hombrebomba.exe src/*.cpp src/*/*.cpp -I src/ -I vendor/include/ -L vendor/lib -lraylib -lopengl32 -lgdi32 -lwinmm
+bin/hombrebomba.exe
 ```
 
 ## Controles
@@ -154,7 +154,7 @@ Para instalar un paquete descargado:
 
 ```bash
 sudo apt install ./hombrebomba_2.0.0_amd64.deb
-hombrebomba            # o desde el menú de aplicaciones: "Bomberman DCA"
+hombrebomba            # o desde el menú de aplicaciones: "Hombrebomba"
 sudo apt remove hombrebomba
 ```
 

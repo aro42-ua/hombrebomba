@@ -6,7 +6,7 @@ Incidencia: #9
 
 ## 1. Qué pide la asignatura
 
-Ni el enunciado del proyecto ni el del Hito 1 hablan de power-ups. Para este hito se pide la mecánica principal con un bucle jugable, gráficos hechos con figuras básicas (los sprites no son obligatorios) y, para el proyecto entero, una batería de al menos diez pruebas automáticas. Los power-ups son, por tanto, una decisión del grupo. Los hemos incluido porque forman parte del Bomberman original y dan motivos para romper bloques más allá de abrirse camino.
+Ni el enunciado del proyecto ni el del Hito 1 hablan de power-ups. Para este hito se pide la mecánica principal con un bucle jugable, gráficos hechos con figuras básicas (los sprites no son obligatorios) y, para el proyecto entero, una batería de al menos diez pruebas automáticas. Los power-ups son, por tanto, una decisión del grupo. Los hemos incluido porque son habituales en los clásicos del género y dan motivos para romper bloques más allá de abrirse camino.
 
 Del enunciado sí salen dos condiciones que he respetado: dibujarlos con figuras simples y no añadir librerías nuevas (solo se usa raylib y la librería estándar de C++).
 
@@ -41,7 +41,7 @@ El tablero se genera con `SetRandomSeed` y `GetRandomValue` de raylib. Para los 
 
 Para barajar los bloques he escrito el algoritmo de Fisher-Yates a mano en lugar de usar `std::shuffle`, porque el estándar no fija cómo baraja `std::shuffle` y otra implementación podría dar otro orden.
 
-El resultado es que la semilla que ya se apunta en las incidencias reproduce también los power-ups: `bin/bomberman 42` siempre los pone en las mismas celdas.
+El resultado es que la semilla que ya se apunta en las incidencias reproduce también los power-ups: `bin/hombrebomba 42` siempre los pone en las mismas celdas.
 
 ### 3.3 Aparecer al romperse el bloque
 
