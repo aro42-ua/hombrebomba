@@ -25,7 +25,7 @@ Los jugadores van a 120 px/s, así que se puede escapar de los dos.
 
 Cada partida empieza con un globo en la esquina inferior izquierda (1,11), un perseguidor en la inferior derecha (13,11) y un segundo globo en una celda vacía elegida con la semilla. Esa celda tiene que tener al menos una vecina libre (si no, el globo se quedaría encerrado hasta que alguien rompa un bloque), estar a 8 o más celdas (distancia Manhattan) de las dos salidas de los jugadores y a 3 o más de los otros dos enemigos, para que no aparezca encima de nadie.
 
-Las reglas son las de Bomberman:
+Las reglas son las clásicas del género:
 
 - Si un enemigo toca a un jugador, el jugador queda eliminado. La caja del enemigo se encoge 4 px por cada lado al comprobar el contacto, para que un roce de esquina no cuente.
 - Si una llama llega a la celda de un enemigo, el enemigo muere.
@@ -135,5 +135,5 @@ Pasan las 19. También he dejado el juego 40 segundos sin tocar nada con la semi
 ## 7. Limitaciones conocidas
 
 - Las bombas no se encadenan (una llama no hace explotar otra bomba), y el mapa de peligro sigue esa misma regla. Si el Paquete 3 añade las reacciones en cadena, el mapa se queda corto y hay que ampliarlo.
-- Los enemigos pueden solaparse entre sí. En el Bomberman original también pasa y no afecta al juego.
+- Los enemigos pueden solaparse entre sí. En los clásicos del género también pasa y no afecta al juego.
 - El perseguidor elige al jugador más cercano por camino. Si los dos están a la misma distancia, se queda con el primero que encuentra la búsqueda, que depende del orden de las direcciones (arriba, abajo, izquierda, derecha).

@@ -5,7 +5,7 @@
 // Los power-ups se esconden bajo algunos bloques al empezar la partida. Cuando
 // una explosión rompe el bloque, el power-up queda a la vista y el primer
 // jugador que pisa la celda se lo lleva. Si una explosión posterior lo alcanza
-// mientras está en el suelo, se pierde (como en el Bomberman original).
+// mientras está en el suelo, se pierde (como en los clásicos del género).
 //
 // El gestor no sabe nada de bombas ni de jugadores: MainGameState le pasa las
 // celdas en llamas y le pregunta qué hay en la celda de cada jugador.

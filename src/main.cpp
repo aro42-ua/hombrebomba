@@ -14,12 +14,12 @@ extern "C" {
     #include <raylib.h>
 }
 
-// Uso: bomberman [semilla]
+// Uso: hombrebomba [semilla]
 // Con una semilla concreta (p. ej. la de una incidencia) se reproduce el
 // mismo tablero. Sin ella, se usa la hora actual.
 int main(int argc, char* argv[])
 { 
-    InitWindow(ANCHO_VENTANA, ALTO_VENTANA, "Bomberman DCA");
+    InitWindow(ANCHO_VENTANA, ALTO_VENTANA, "Hombrebomba");
     SetTargetFPS(60);
 
     // Los recursos se cargan bajo demanda (ResourceManager), así que aquí

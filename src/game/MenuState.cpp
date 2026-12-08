@@ -145,7 +145,7 @@ void MenuState::render()
         dibujarFondo("fondo_submenu");
         dibujarTitulo("CRÉDITOS", 120, TAMANO_SUBTITULO, tiempo);
         dibujarPanel({ ANCHO_VENTANA / 2.0f - 260.0f, 220.0f, 520.0f, 180.0f });
-        dibujarTextoSombra("Bomberman DCA", 245, TAMANO_OPCION + 4, AMARILLO);
+        dibujarTextoSombra("Hombrebomba", 245, TAMANO_OPCION + 4, AMARILLO);
         dibujarTextoSombra("Desarrollo: Ángel, Samuel, Antonio y Abel",
                               310, 18, RAYWHITE);
         dibujarTextoSombra("Hecho con raylib", 350, 18, LIGHTGRAY);
@@ -162,7 +162,7 @@ void MenuState::render()
     }
 
     dibujarFondo("fondo_menu");
-    dibujarTitulo("BOMBERMAN", 90, TAMANO_TITULO, tiempo);
+    dibujarTitulo("HOMBREBOMBA", 90, TAMANO_TITULO, tiempo);
     dibujarTextoSombra("Selecciona un modo de juego", 178, 22, RAYWHITE);
 
     const char* opciones[CANTIDAD_OPCIONES] = {

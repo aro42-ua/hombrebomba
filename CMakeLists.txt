@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.15)
 
 project(hombrebomba
     VERSION 1.0.0
-    DESCRIPTION "Replica de Bomberman en C++ con raylib"
+    DESCRIPTION "Juego de bombas en C++ con raylib"
     LANGUAGES CXX C
 )
 
@@ -27,11 +27,11 @@ endif()
 add_subdirectory(src)
 add_subdirectory(tests)
 
-add_executable(bomberman src/main.cpp)
+add_executable(hombrebomba src/main.cpp)
 
-target_link_libraries(bomberman PRIVATE hombrebomba_core)
+target_link_libraries(hombrebomba PRIVATE hombrebomba_core)
 
-set_target_properties(bomberman PROPERTIES
+set_target_properties(hombrebomba PROPERTIES
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED ON
     RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/bin
