@@ -54,7 +54,7 @@ El juego y las pruebas quedan en `build/bin/`. Se ejecutan desde la raíz del re
 
 ```bash
 ./build/bin/hombrebomba          # Windows: .\build\bin\hombrebomba.exe
-./build/bin/test_tablero       # y lo mismo con el resto de pruebas
+ctest --test-dir build         # ejecuta todas las pruebas (ver "Pruebas")
 ```
 
 - **Linux:** `sudo apt install cmake g++ git libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`.
@@ -119,7 +119,40 @@ El texto de las pantallas usa la fuente **Press Start 2P** (`assets/fuentes/`, l
 
 ## Pruebas
 
-Las pruebas automáticas están en `tests/` y se compilan aparte del juego (no abren ventana). Cada `tests/*.cpp` es un ejecutable en `bin/`, y `make test` los compila y ejecuta todos (se detiene en el primero que falla):
+Las pruebas automáticas están en `tests/` y se compilan aparte del juego (no abren ventana). Cada `tests/*.cpp` es un ejecutable que devuelve 0 si todo pasa y distinto de 0 si algo falla.
+
+### Con CTest
+
+Las pruebas están registradas en CTest (`tests/CMakeLists.txt`). Tras compilar con CMake:
+
+```bash
+ctest --test-dir build --output-on-failure   # todas; muestra la salida de las que fallan
+ctest --test-dir build -L unit               # solo las unitarias
+ctest --test-dir build -L integration        # solo las de integración
+ctest --test-dir build -R bomba              # solo las que contienen "bomba" en el nombre
+ctest --test-dir build -V                    # salida completa de cada prueba
+```
+
+Cada prueba tiene una etiqueta:
+
+| Etiqueta | Pruebas | Qué comprueban |
+|---|---|---|
+| `unit` | `test_tablero`, `test_bomba`, `test_jugador`, `test_powerups`, `test_resultado_partida` | Una clase aislada |
+| `integration` | `test_ia_enemigos`, `test_recursos` | Varios módulos juntos (IA, tablero y bombas) o ficheros reales de `assets/` |
+
+CTest las ejecuta desde la raíz del repositorio (para que encuentren `assets/`) y corta cualquier prueba que tarde más de 30 segundos. Para añadir una prueba nueva basta con crear `tests/test_<nombre>.cpp` y poner su nombre en la lista `TESTS_UNIT` o `TESTS_INTEGRACION`.
+
+### Integración continua
+
+Seguimos **GitHub Flow**: cada tarea se hace en una rama `feature/...` y entra en `main` mediante una pull request. Por eso el workflow [`cmake.yml`](.github/workflows/cmake.yml) compila el proyecto y lanza `ctest` en Linux y en Windows:
+
+- en cada **pull request hacia `main`**, para que no se pueda integrar un cambio que rompa las pruebas;
+- en cada **push a `main`**, para comprobar el resultado ya integrado;
+- a mano, desde la pestaña Actions.
+
+### Con make
+
+`make test` compila y ejecuta todas las pruebas sin CMake (se detiene en la primera que falla):
 
 ```bash
 make test
