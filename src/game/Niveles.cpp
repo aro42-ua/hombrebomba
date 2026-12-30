@@ -5,12 +5,13 @@
 // menos espacio libre. Los power-ups también aumentan para compensar.
 // ---------------------------------------------------------------------------
 #include <game/Niveles.hpp>
+#include <i18n/I18n.hpp>
 
 namespace {
 
 const Nivel NIVELES[NUM_NIVELES] = {
     {
-        "Primeros pasos",
+        N_("Primeros pasos"),
         {
             "###############",
             "#J..B...B.....#",
@@ -29,7 +30,7 @@ const Nivel NIVELES[NUM_NIVELES] = {
         3, 101
     },
     {
-        "Pasillos",
+        N_("Pasillos"),
         {
             "###############",
             "#J.BB.B.B.BB..#",
@@ -48,7 +49,7 @@ const Nivel NIVELES[NUM_NIVELES] = {
         4, 202
     },
     {
-        "Fortaleza",
+        N_("Fortaleza"),
         {
             "###############",
             "#J..B.....B...#",
@@ -67,7 +68,7 @@ const Nivel NIVELES[NUM_NIVELES] = {
         5, 303
     },
     {
-        "Laberinto",
+        N_("Laberinto"),
         {
             "###############",
             "#J..#..B..#.G.#",
@@ -86,7 +87,7 @@ const Nivel NIVELES[NUM_NIVELES] = {
         6, 404
     },
     {
-        "Caos",
+        N_("Caos"),
         {
             "###############",
             "#J.BBBBBBBBBP.#",

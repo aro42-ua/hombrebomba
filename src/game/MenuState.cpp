@@ -4,6 +4,7 @@
 #include <game/Constantes.hpp>
 #include <game/Niveles.hpp>
 #include <graphics/EstiloUI.hpp>
+#include <i18n/I18n.hpp>
 #include <memory>
 
 extern "C" {
@@ -106,15 +107,16 @@ void MenuState::handleInputNiveles()
 void MenuState::renderNiveles() const
 {
     dibujarFondo("fondo_submenu");
-    dibujarTitulo("1 JUGADOR", 70, TAMANO_SUBTITULO, tiempo);
-    dibujarTextoSombra("Elige el nivel", 150, 22, RAYWHITE);
+    dibujarTitulo(_("1 JUGADOR"), 70, TAMANO_SUBTITULO, tiempo);
+    dibujarTextoSombra(_("Elige el nivel"), 150, 22, RAYWHITE);
 
     const int inicioY = 222;
     const int separacion = 60;
 
     for (int i = 0; i < NUM_NIVELES; ++i) {
         dibujarBoton(
-            TextFormat("Nivel %d: %s", i + 1, getNivel(i + 1).nombre),
+            // TRADUCTORES: %d es el número de nivel y %s su nombre.
+            TextFormat(_("Nivel %d: %s"), i + 1, _(getNivel(i + 1).nombre)),
             inicioY + i * separacion,
             430.0f,
             46.0f,
@@ -124,10 +126,13 @@ void MenuState::renderNiveles() const
     }
 
     dibujarTextoSombra(
-        TextFormat("Empiezas con %d vidas. Mata a todos los enemigos.", VIDAS_INICIALES),
+        TextFormat(P_("Empiezas con %d vida. Mata a todos los enemigos.",
+                      "Empiezas con %d vidas. Mata a todos los enemigos.",
+                      VIDAS_INICIALES),
+                   VIDAS_INICIALES),
         inicioY + NUM_NIVELES * separacion - 4, 18, AMARILLO
     );
-    dibujarTextoSombra("Flechas y ENTER para jugar, RETROCESO para volver",
+    dibujarTextoSombra(_("Flechas y ENTER para jugar, RETROCESO para volver"),
                           ALTO_VENTANA - 44, 18, LIGHTGRAY);
 }
 
@@ -143,14 +148,14 @@ void MenuState::render()
 
     if (mostrandoCreditos) {
         dibujarFondo("fondo_submenu");
-        dibujarTitulo("CRÉDITOS", 120, TAMANO_SUBTITULO, tiempo);
+        dibujarTitulo(_("CRÉDITOS"), 120, TAMANO_SUBTITULO, tiempo);
         dibujarPanel({ ANCHO_VENTANA / 2.0f - 260.0f, 220.0f, 520.0f, 180.0f });
         dibujarTextoSombra("Hombrebomba", 245, TAMANO_OPCION + 4, AMARILLO);
-        dibujarTextoSombra("Desarrollo: Ángel, Samuel, Antonio y Abel",
+        dibujarTextoSombra(_("Desarrollo: Ángel, Samuel, Antonio y Abel"),
                               310, 18, RAYWHITE);
-        dibujarTextoSombra("Hecho con raylib", 350, 18, LIGHTGRAY);
-        dibujarBoton("Volver", 470, 220.0f, 46.0f, true, tiempo);
-        dibujarTextoSombra("Pulsa ESC o ENTER para volver", ALTO_VENTANA - 44, 18, LIGHTGRAY);
+        dibujarTextoSombra(_("Hecho con raylib"), 350, 18, LIGHTGRAY);
+        dibujarBoton(_("Volver"), 470, 220.0f, 46.0f, true, tiempo);
+        dibujarTextoSombra(_("Pulsa ESC o ENTER para volver"), ALTO_VENTANA - 44, 18, LIGHTGRAY);
         EndDrawing();
         return;
     }
@@ -163,20 +168,20 @@ void MenuState::render()
 
     dibujarFondo("fondo_menu");
     dibujarTitulo("HOMBREBOMBA", 90, TAMANO_TITULO, tiempo);
-    dibujarTextoSombra("Selecciona un modo de juego", 178, 22, RAYWHITE);
+    dibujarTextoSombra(_("Selecciona un modo de juego"), 178, 22, RAYWHITE);
 
     const char* opciones[CANTIDAD_OPCIONES] = {
-        "1 jugador",
-        "2 jugadores",
-        "Créditos",
-        "Salir"
+        N_("1 jugador"),
+        N_("2 jugadores"),
+        N_("Créditos"),
+        N_("Salir")
     };
     const int inicioY = 260;
     const int separacion = 64;
 
     for (int i = 0; i < CANTIDAD_OPCIONES; ++i) {
         dibujarBoton(
-            opciones[i],
+            _(opciones[i]),
             inicioY + i * separacion,
             320.0f,
             50.0f,
@@ -185,6 +190,6 @@ void MenuState::render()
         );
     }
 
-    dibujarTextoSombra("Usa las flechas y ENTER", 500, 18, LIGHTGRAY);
+    dibujarTextoSombra(_("Usa las flechas y ENTER"), 500, 18, LIGHTGRAY);
     EndDrawing();
 }

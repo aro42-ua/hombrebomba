@@ -6,6 +6,7 @@
 #include <game/Constantes.hpp>
 #include <graphics/EstiloUI.hpp>
 #include <graphics/ResourceManager.hpp>
+#include <i18n/I18n.hpp>
 #include <cmath>
 #include <memory>
 
@@ -74,7 +75,7 @@ namespace {
         constexpr float LADO = 58.0f;
         constexpr float SEPARACION = 54.0f;
 
-        const char* etiqueta = "Vidas";
+        const char* etiqueta = _("Vidas");
         const int anchoEtiqueta = ui::medirTexto(etiqueta, 24);
         const float anchoTotal = anchoEtiqueta + 16.0f + SEPARACION * huecos;
         float x = ANCHO_VENTANA / 2.0f - anchoTotal / 2.0f;
@@ -300,8 +301,9 @@ void PantallaUnJugadorState::renderNivelSuperado() const
     ui::dibujarFondo("fondo_submenu");
     ui::dibujarConfeti(tiempo);
 
-    ui::dibujarTitulo(TextFormat("NIVEL %d SUPERADO", nivel), 60, 50, tiempo);
-    ui::dibujarTextoSombra(getNivel(nivel).nombre, 128, 26, ui::AMARILLO);
+    // TRADUCTORES: %d es el número de nivel.
+    ui::dibujarTitulo(TextFormat(_("NIVEL %d SUPERADO"), nivel), 60, 50, tiempo);
+    ui::dibujarTextoSombra(_(getNivel(nivel).nombre), 128, 26, ui::AMARILLO);
 
     // Dos jugadores celebrándolo a los lados del panel.
     ui::dibujarJugadorSaltando("jugador1", 62.0f, 470.0f, 76.0f, tiempo);
@@ -309,7 +311,7 @@ void PantallaUnJugadorState::renderNivelSuperado() const
 
     ui::dibujarPanel({ ANCHO_VENTANA / 2.0f - 270.0f, 180.0f, 540.0f, 300.0f });
 
-    ui::dibujarTextoSombra("Progreso", 200, 20, LIGHTGRAY);
+    ui::dibujarTextoSombra(_("Progreso"), 200, 20, LIGHTGRAY);
     dibujarProgreso(nivel, 258, tiempo);
 
     DrawLineEx({ ANCHO_VENTANA / 2.0f - 230.0f, 304.0f },
@@ -318,14 +320,14 @@ void PantallaUnJugadorState::renderNivelSuperado() const
 
     DrawLineEx({ ANCHO_VENTANA / 2.0f - 230.0f, 382.0f },
                { ANCHO_VENTANA / 2.0f + 230.0f, 382.0f }, 2.0f, { 98, 108, 156, 120 });
-    ui::dibujarTextoSombra("Siguiente nivel", 398, 20, LIGHTGRAY);
+    ui::dibujarTextoSombra(_("Siguiente nivel"), 398, 20, LIGHTGRAY);
     ui::dibujarTextoSombra(
-        TextFormat("Nivel %d: %s", nivel + 1, getNivel(nivel + 1).nombre),
+        TextFormat(_("Nivel %d: %s"), nivel + 1, _(getNivel(nivel + 1).nombre)),
         428, 28, { 140, 255, 150, 255 }
     );
 
-    ui::dibujarBoton("Continuar", 548, 260.0f, 52.0f, true, tiempo);
-    ui::dibujarTextoSombra("Pulsa ENTER para continuar", ALTO_VENTANA - 44, 18, LIGHTGRAY);
+    ui::dibujarBoton(_("Continuar"), 548, 260.0f, 52.0f, true, tiempo);
+    ui::dibujarTextoSombra(_("Pulsa ENTER para continuar"), ALTO_VENTANA - 44, 18, LIGHTGRAY);
 }
 
 void PantallaUnJugadorState::renderVidaPerdida() const
@@ -333,8 +335,8 @@ void PantallaUnJugadorState::renderVidaPerdida() const
     ui::dibujarFondo("fondo_submenu");
     ui::dibujarTinte({ 110, 0, 12, 70 }, 140);
 
-    ui::dibujarTitulo("HAS PERDIDO UNA VIDA", 60, 44, tiempo, ui::TITULO_ROJO);
-    ui::dibujarTextoSombra(TextFormat("Nivel %d: %s", nivel, getNivel(nivel).nombre),
+    ui::dibujarTitulo(_("HAS PERDIDO UNA VIDA"), 60, 44, tiempo, ui::TITULO_ROJO);
+    ui::dibujarTextoSombra(TextFormat(_("Nivel %d: %s"), nivel, _(getNivel(nivel).nombre)),
                            124, 24, ui::AMARILLO);
 
     // El alma del jugador sube a ambos lados del panel.
@@ -343,19 +345,18 @@ void PantallaUnJugadorState::renderVidaPerdida() const
 
     ui::dibujarPanel({ ANCHO_VENTANA / 2.0f - 270.0f, 176.0f, 540.0f, 270.0f });
 
-    ui::dibujarTextoSombra(vidas == 1 ? "Te queda 1 vida"
-                                      : TextFormat("Te quedan %d vidas", vidas),
+    ui::dibujarTextoSombra(TextFormat(P_("Te queda %d vida", "Te quedan %d vidas", vidas), vidas),
                            196, 30, RAYWHITE);
     const int huecos = vidas + 1 > VIDAS_INICIALES ? vidas + 1 : VIDAS_INICIALES;
     dibujarVidas(vidas, 270, tiempo, huecos);
 
     DrawLineEx({ ANCHO_VENTANA / 2.0f - 230.0f, 318.0f },
                { ANCHO_VENTANA / 2.0f + 230.0f, 318.0f }, 2.0f, { 98, 108, 156, 120 });
-    ui::dibujarTextoSombra("Progreso", 332, 20, LIGHTGRAY);
+    ui::dibujarTextoSombra(_("Progreso"), 332, 20, LIGHTGRAY);
     dibujarProgreso(nivel - 1, 390, tiempo, true);
 
-    ui::dibujarBoton("Reintentar", 528, 260.0f, 52.0f, true, tiempo);
-    ui::dibujarTextoSombra("Pulsa ENTER para repetir el nivel", ALTO_VENTANA - 44, 18, LIGHTGRAY);
+    ui::dibujarBoton(_("Reintentar"), 528, 260.0f, 52.0f, true, tiempo);
+    ui::dibujarTextoSombra(_("Pulsa ENTER para repetir el nivel"), ALTO_VENTANA - 44, 18, LIGHTGRAY);
 }
 
 void PantallaUnJugadorState::renderGameOver() const
@@ -366,8 +367,8 @@ void PantallaUnJugadorState::renderGameOver() const
     dibujarMurcielagoVolando(150.0f, 90.0f, 0.0f, tiempo);
     dibujarMurcielagoVolando(20.0f, 130.0f, 400.0f, tiempo);
 
-    ui::dibujarTitulo("GAME OVER", 56, 76, tiempo, ui::TITULO_ROJO);
-    ui::dibujarTextoSombra("Te has quedado sin vidas", 146, 24, RAYWHITE);
+    ui::dibujarTitulo(_("GAME OVER"), 56, 76, tiempo, ui::TITULO_ROJO);
+    ui::dibujarTextoSombra(_("Te has quedado sin vidas"), 146, 24, RAYWHITE);
 
     // Los enemigos celebran la victoria a los lados del panel.
     dibujarEnemigoBailando("esqueleto", 62.0f, 440.0f, 74.0f, tiempo);
@@ -375,8 +376,8 @@ void PantallaUnJugadorState::renderGameOver() const
 
     ui::dibujarPanel({ ANCHO_VENTANA / 2.0f - 270.0f, 190.0f, 540.0f, 236.0f });
 
-    ui::dibujarTextoSombra("Has caído en", 206, 20, LIGHTGRAY);
-    ui::dibujarTextoSombra(TextFormat("Nivel %d: %s", nivel, getNivel(nivel).nombre),
+    ui::dibujarTextoSombra(_("Has caído en"), 206, 20, LIGHTGRAY);
+    ui::dibujarTextoSombra(TextFormat(_("Nivel %d: %s"), nivel, _(getNivel(nivel).nombre)),
                            232, 28, { 255, 140, 120, 255 });
     dibujarProgreso(nivel - 1, 302, tiempo, true);
 
@@ -384,9 +385,9 @@ void PantallaUnJugadorState::renderGameOver() const
                { ANCHO_VENTANA / 2.0f + 230.0f, 344.0f }, 2.0f, { 98, 108, 156, 120 });
     dibujarVidas(0, 384, tiempo, VIDAS_INICIALES);
 
-    ui::dibujarBoton("Reintentar", 492, 300.0f, 50.0f, opcionGameOver == 0, tiempo);
-    ui::dibujarBoton("Volver al menú", 558, 300.0f, 50.0f, opcionGameOver == 1, tiempo);
-    ui::dibujarTextoSombra("Flechas y ENTER, RETROCESO para volver al menú",
+    ui::dibujarBoton(_("Reintentar"), 492, 300.0f, 50.0f, opcionGameOver == 0, tiempo);
+    ui::dibujarBoton(_("Volver al menú"), 558, 300.0f, 50.0f, opcionGameOver == 1, tiempo);
+    ui::dibujarTextoSombra(_("Flechas y ENTER, RETROCESO para volver al menú"),
                            ALTO_VENTANA - 44, 18, LIGHTGRAY);
 }
 
@@ -397,8 +398,9 @@ void PantallaUnJugadorState::renderVictoria() const
     ui::dibujarFuegosArtificiales(tiempo);
     ui::dibujarConfeti(tiempo);
 
-    ui::dibujarTitulo("VICTORIA", 40, 76, tiempo);
-    ui::dibujarTextoSombra(TextFormat("Has superado los %d niveles", NUM_NIVELES),
+    ui::dibujarTitulo(_("VICTORIA"), 40, 76, tiempo);
+    ui::dibujarTextoSombra(TextFormat(P_("Has superado %d nivel", "Has superado los %d niveles", NUM_NIVELES),
+                                      NUM_NIVELES),
                            128, 24, RAYWHITE);
 
     dibujarTrofeo(ANCHO_VENTANA / 2.0f, 176.0f, tiempo);
@@ -415,8 +417,8 @@ void PantallaUnJugadorState::renderVictoria() const
                { ANCHO_VENTANA / 2.0f + 230.0f, 404.0f }, 2.0f, { 98, 108, 156, 120 });
     dibujarVidas(vidas, 446, tiempo, vidas);
 
-    ui::dibujarBoton("Volver al menú", 552, 300.0f, 52.0f, true, tiempo);
-    ui::dibujarTextoSombra("Pulsa ENTER para volver al menú", ALTO_VENTANA - 44, 18, LIGHTGRAY);
+    ui::dibujarBoton(_("Volver al menú"), 552, 300.0f, 52.0f, true, tiempo);
+    ui::dibujarTextoSombra(_("Pulsa ENTER para volver al menú"), ALTO_VENTANA - 44, 18, LIGHTGRAY);
 }
 
 void PantallaUnJugadorState::render()

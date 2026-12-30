@@ -53,7 +53,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential xorg-dev libx11-dev \
-            libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev
+            libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev gettext
 
       # libraylib.a no esta en el repositorio (ver README): se compila aqui
       - name: Compilar raylib 6.0

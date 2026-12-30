@@ -1,0 +1,264 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the hombrebomba package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: hombrebomba 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 17:11+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/game/GameOverState.cpp:169
+msgid "EMPATE"
+msgstr ""
+
+#: src/game/GameOverState.cpp:170
+msgid "Los dos jugadores han caído a la vez"
+msgstr ""
+
+#: src/game/GameOverState.cpp:184
+msgid "GANA EL JUGADOR 1"
+msgstr ""
+
+#: src/game/GameOverState.cpp:184
+msgid "GANA EL JUGADOR 2"
+msgstr ""
+
+#: src/game/GameOverState.cpp:185
+msgid "El último jugador en pie"
+msgstr ""
+
+#: src/game/GameOverState.cpp:211
+msgid "JUGADOR 1"
+msgstr ""
+
+#: src/game/GameOverState.cpp:212
+msgid "JUGADOR 2"
+msgstr ""
+
+#: src/game/GameOverState.cpp:214
+msgid "Jugar de nuevo"
+msgstr ""
+
+#: src/game/GameOverState.cpp:215 src/game/PantallaUnJugadorState.cpp:389
+#: src/game/PantallaUnJugadorState.cpp:420
+msgid "Volver al menú"
+msgstr ""
+
+#: src/game/GameOverState.cpp:216 src/game/PantallaUnJugadorState.cpp:390
+msgid "Flechas y ENTER, RETROCESO para volver al menú"
+msgstr ""
+
+#: src/game/MainGameState.cpp:495 src/game/MainGameState.cpp:498
+msgid "VIVO"
+msgstr ""
+
+#: src/game/MainGameState.cpp:495 src/game/MainGameState.cpp:498
+msgid "ELIMINADO"
+msgstr ""
+
+#: src/game/MainGameState.cpp:501
+#, c-format
+msgid "J1: %s"
+msgstr ""
+
+#: src/game/MainGameState.cpp:509
+#, c-format
+msgid "J2: %s"
+msgstr ""
+
+#: src/game/MainGameState.cpp:523 src/game/MainGameState.cpp:529
+#: src/game/MainGameState.cpp:557
+#, c-format
+msgid "B%d F%d V%d"
+msgstr ""
+
+#: src/game/MainGameState.cpp:538 src/game/MainGameState.cpp:569
+#, c-format
+msgid "Enemigos: %d"
+msgstr ""
+
+#: src/game/MainGameState.cpp:551
+#, c-format
+msgid "Vidas: %d"
+msgstr ""
+
+#. TRADUCTORES: %d es el número de nivel y %s su nombre.
+#: src/game/MainGameState.cpp:562 src/game/MenuState.cpp:119
+#: src/game/PantallaUnJugadorState.cpp:325
+#: src/game/PantallaUnJugadorState.cpp:339
+#: src/game/PantallaUnJugadorState.cpp:380
+#, c-format
+msgid "Nivel %d: %s"
+msgstr ""
+
+#: src/game/MenuState.cpp:110
+msgid "1 JUGADOR"
+msgstr ""
+
+#: src/game/MenuState.cpp:111
+msgid "Elige el nivel"
+msgstr ""
+
+#: src/game/MenuState.cpp:129
+#, c-format
+msgid "Empiezas con %d vida. Mata a todos los enemigos."
+msgid_plural "Empiezas con %d vidas. Mata a todos los enemigos."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/game/MenuState.cpp:135
+msgid "Flechas y ENTER para jugar, RETROCESO para volver"
+msgstr ""
+
+#: src/game/MenuState.cpp:151
+msgid "CRÉDITOS"
+msgstr ""
+
+#: src/game/MenuState.cpp:154
+msgid "Desarrollo: Ángel, Samuel, Antonio y Abel"
+msgstr ""
+
+#: src/game/MenuState.cpp:156
+msgid "Hecho con raylib"
+msgstr ""
+
+#: src/game/MenuState.cpp:157
+msgid "Volver"
+msgstr ""
+
+#: src/game/MenuState.cpp:158
+msgid "Pulsa ESC o ENTER para volver"
+msgstr ""
+
+#: src/game/MenuState.cpp:171
+msgid "Selecciona un modo de juego"
+msgstr ""
+
+#: src/game/MenuState.cpp:174
+msgid "1 jugador"
+msgstr ""
+
+#: src/game/MenuState.cpp:175
+msgid "2 jugadores"
+msgstr ""
+
+#: src/game/MenuState.cpp:176
+msgid "Créditos"
+msgstr ""
+
+#: src/game/MenuState.cpp:177
+msgid "Salir"
+msgstr ""
+
+#: src/game/MenuState.cpp:193
+msgid "Usa las flechas y ENTER"
+msgstr ""
+
+#: src/game/Niveles.cpp:14
+msgid "Primeros pasos"
+msgstr ""
+
+#: src/game/Niveles.cpp:33
+msgid "Pasillos"
+msgstr ""
+
+#: src/game/Niveles.cpp:52
+msgid "Fortaleza"
+msgstr ""
+
+#: src/game/Niveles.cpp:71
+msgid "Laberinto"
+msgstr ""
+
+#: src/game/Niveles.cpp:90
+msgid "Caos"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:78
+msgid "Vidas"
+msgstr ""
+
+#. TRADUCTORES: %d es el número de nivel.
+#: src/game/PantallaUnJugadorState.cpp:305
+#, c-format
+msgid "NIVEL %d SUPERADO"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:314
+#: src/game/PantallaUnJugadorState.cpp:355
+msgid "Progreso"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:323
+msgid "Siguiente nivel"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:329
+msgid "Continuar"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:330
+msgid "Pulsa ENTER para continuar"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:338
+msgid "HAS PERDIDO UNA VIDA"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:348
+#, c-format
+msgid "Te queda %d vida"
+msgid_plural "Te quedan %d vidas"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/game/PantallaUnJugadorState.cpp:358
+#: src/game/PantallaUnJugadorState.cpp:388
+msgid "Reintentar"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:359
+msgid "Pulsa ENTER para repetir el nivel"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:370
+msgid "GAME OVER"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:371
+msgid "Te has quedado sin vidas"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:379
+msgid "Has caído en"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:401
+msgid "VICTORIA"
+msgstr ""
+
+#: src/game/PantallaUnJugadorState.cpp:402
+#, c-format
+msgid "Has superado %d nivel"
+msgid_plural "Has superado los %d niveles"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/game/PantallaUnJugadorState.cpp:421
+msgid "Pulsa ENTER para volver al menú"
+msgstr ""
+
+#: src/main.cpp:34
+msgid "Falta el recurso: "
+msgstr ""

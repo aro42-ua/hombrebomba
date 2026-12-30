@@ -6,6 +6,7 @@
 #include <ctime>
 #include <cstdlib>
 #include <graphics/ResourceManager.hpp>
+#include <i18n/I18n.hpp>
 #include <string>
 #include <vector>
 #include <iostream>
@@ -18,7 +19,10 @@ extern "C" {
 // Con una semilla concreta (p. ej. la de una incidencia) se reproduce el
 // mismo tablero. Sin ella, se usa la hora actual.
 int main(int argc, char* argv[])
-{ 
+{
+    // Antes de nada: el idioma, para que todos los textos salgan traducidos.
+    i18n::inicializar();
+
     InitWindow(ANCHO_VENTANA, ALTO_VENTANA, "Hombrebomba");
     SetTargetFPS(60);
 
@@ -27,7 +31,7 @@ int main(int argc, char* argv[])
     const std::vector<std::string> faltan = ResourceManager::instance().missingFiles();
     if (!faltan.empty()) {
         for (const std::string& ruta : faltan) {
-            std::cerr << "Falta el recurso: " << ruta << std::endl;
+            std::cerr << _("Falta el recurso: ") << ruta << std::endl;
         }
         CloseWindow();
         return EXIT_FAILURE;
