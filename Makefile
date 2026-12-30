@@ -14,6 +14,7 @@
 #   make uninstall    desinstala lo que pone make install
 #   make dist         genera el paquete hombrebomba_<VERSION>_<ARCH>.deb
 #   make dist VERSION=2.0.0   fija la version del paquete (la usa la accion)
+#   make traducciones compila po/*.po en locale/<idioma>/LC_MESSAGES/*.mo
 #   make -j4          compila en paralelo
 #   make CXX="ccache g++"      usa cache de compilacion
 #   make CXXFLAGS="-std=c++17 -O2"   compila optimizado
@@ -43,6 +44,7 @@ PREFIX     ?= /usr
 DESTDIR    ?=
 BINDIR     := $(PREFIX)/games
 DATADIR    := $(PREFIX)/share/$(PKG)
+LOCALEDIR  := $(PREFIX)/share/locale
 ARCH       := $(shell dpkg --print-architecture 2>/dev/null || echo amd64)
 DEB_ROOT   := $(BUILD)/deb/$(PKG)_$(VERSION)_$(ARCH)
 DEB        := $(PKG)_$(VERSION)_$(ARCH).deb
@@ -54,6 +56,8 @@ CPPFLAGS := $(addprefix -I,$(INC_DIRS))
 # Donde busca el juego los recursos cuando no hay assets/ en el directorio
 # actual (juego instalado). Ver src/graphics/ResourceManager.cpp
 CPPFLAGS += -DASSETS_DIR='"$(DATADIR)/assets"'
+# Lo mismo con las traducciones. Ver src/i18n/I18n.cpp
+CPPFLAGS += -DLOCALE_DIR='"$(LOCALEDIR)"'
 LDFLAGS  := $(addprefix -L,$(LIB_DIRS))
 # Genera build/**.d con las cabeceras de cada .cpp: si cambia un .hpp se
 # recompilan solo los que lo incluyen
@@ -65,6 +69,8 @@ ifeq ($(OS),Windows_NT)
 else
   EXE    :=
   LDLIBS := -lraylib -lGL -lm -lpthread -lrt -lX11
+  # gettext viene con glibc: no hace falta enlazar nada mas
+  CPPFLAGS += -DHOMBREBOMBA_GETTEXT
 endif
 
 # --- Descubrimiento de ficheros (sin find: en Windows chocaria con find.exe) -
@@ -80,9 +86,25 @@ DEPS      := $(OBJS:.o=.d) $(TEST_OBJS:.o=.d)
 TARGET    := $(BIN_DIR)/$(NAME)$(EXE)
 TESTS     := $(TEST_SRCS:$(TEST_DIR)/%.cpp=$(BIN_DIR)/%$(EXE))
 
-.PHONY: all test clean install uninstall dist
+# Traducciones: po/<idioma>.po -> locale/<idioma>/LC_MESSAGES/hombrebomba.mo
+# (el juego las busca en ../locale respecto a bin/). Solo si hay msgfmt.
+MSGFMT    := $(shell command -v msgfmt 2>/dev/null)
+PO_FILES  := $(wildcard po/*.po)
+MO_FILES  := $(PO_FILES:po/%.po=locale/%/LC_MESSAGES/$(NAME).mo)
 
+.PHONY: all test clean install uninstall dist traducciones
+
+ifneq ($(MSGFMT),)
+all: $(TARGET) traducciones
+else
 all: $(TARGET)
+endif
+
+traducciones: $(MO_FILES)
+
+locale/%/LC_MESSAGES/$(NAME).mo: po/%.po
+	@mkdir -p $(@D)
+	msgfmt --check -o $@ $<
 
 $(TARGET): $(OBJS)
 	@mkdir -p $(@D)
@@ -103,14 +125,14 @@ test: $(TESTS)
 	@for t in $(TESTS); do echo "== $$t"; ./$$t || exit 1; done
 
 clean:
-	rm -rf $(BUILD)
+	rm -rf $(BUILD) locale
 	rm -f $(TARGET) $(TESTS)
 	rm -f $(PKG)_*.deb
 
 # Instala el ejecutable, los recursos, la entrada del menu y la licencia.
 # Solo Linux. Al sistema: sudo make install. En otra carpeta:
 # make install DESTDIR=/tmp/prueba
-install: $(TARGET)
+install: $(TARGET) traducciones
 	install -Dm755 $(TARGET) $(DESTDIR)$(BINDIR)/$(PKG)
 	cd assets && find . -type f \( -name '*.png' -o -name '*.ttf' -o -name '*.txt' \) \
 		-exec install -Dm644 {} $(DESTDIR)$(DATADIR)/assets/{} \;
@@ -119,6 +141,9 @@ install: $(TARGET)
 	install -Dm644 packaging/$(PKG).png \
 		$(DESTDIR)$(PREFIX)/share/pixmaps/$(PKG).png
 	install -Dm644 LICENSE $(DESTDIR)$(PREFIX)/share/doc/$(PKG)/copyright
+	for mo in $(MO_FILES); do \
+		install -Dm644 $$mo $(DESTDIR)$(PREFIX)/share/$$mo; \
+	done
 
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/$(PKG)
@@ -126,6 +151,7 @@ uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/share/applications/$(PKG).desktop
 	rm -f $(DESTDIR)$(PREFIX)/share/pixmaps/$(PKG).png
 	rm -rf $(DESTDIR)$(PREFIX)/share/doc/$(PKG)
+	rm -f $(DESTDIR)$(LOCALEDIR)/*/LC_MESSAGES/$(NAME).mo
 
 # Paquete .deb: instala en una carpeta que hace de raiz del sistema, anade
 # DEBIAN/control (rellenando packaging/control.in) y DEBIAN/md5sums, y la

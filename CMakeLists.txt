@@ -26,6 +26,7 @@ endif()
 
 add_subdirectory(src)
 add_subdirectory(tests)
+add_subdirectory(po)
 
 add_executable(hombrebomba src/main.cpp)
 

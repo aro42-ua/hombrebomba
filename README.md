@@ -17,7 +17,9 @@ src/               código fuente: cabeceras (.hpp) y fuentes (.cpp) juntas
   entities/        Jugador, Enemigo, Bomba y PowerUp
   ai/              IA de los enemigos (IAEnemigo)
   board/           escenario (Tablero)
+  i18n/            idioma del juego (gettext)
 tests/             pruebas automáticas (se compilan aparte del juego)
+po/                traducciones (gettext): plantilla .pot y un .po por idioma
 vendor/include/    cabeceras de raylib (raylib.h, raymath.h, rlgl.h)
 vendor/lib/        libraylib.a (no se sube: cada uno la compila, ver abajo)
 bin/               ejecutable compilado (no se sube)
@@ -57,7 +59,7 @@ El juego y las pruebas quedan en `build/bin/`. Se ejecutan desde la raíz del re
 ./build/bin/test_tablero       # y lo mismo con el resto de pruebas
 ```
 
-- **Linux:** `sudo apt install cmake g++ git libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`.
+- **Linux:** `sudo apt install cmake g++ git libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev gettext`.
 - **Windows:** `winget install Kitware.CMake` y `winget install BrechtSanders.WinLibs.POSIX.UCRT` (MinGW). Después, abre una terminal nueva.
 
 Al añadir un `.cpp` nuevo hay que incluirlo en `src/CMakeLists.txt` (o en `tests/CMakeLists.txt` si es una prueba).
@@ -145,6 +147,52 @@ Cada programa necesita sus propios ficheros de `src/`; el resto del comando es i
 | `tests/test_recursos.cpp` | `graphics/ResourceManager.cpp` |
 
 En Windows se cambian las librerías del final igual que al compilar el juego. Cada programa devuelve 0 si todo pasa.
+
+## Idiomas (gettext)
+
+El juego está traducido a **español** e **inglés** con [GNU gettext](https://www.gnu.org/software/gettext/). Usa el idioma del sistema; para probar otro, se cambia al lanzarlo:
+
+```bash
+LANGUAGE=en ./build/bin/hombrebomba    # inglés
+LANGUAGE=es ./build/bin/hombrebomba    # español
+```
+
+Si el idioma del sistema no es ninguno de los dos, se ve en español. `LANGUAGE` solo funciona si `LANG` es un idioma instalado en el sistema (por ejemplo `en_US.UTF-8`), no `C`.
+
+### Cómo funciona
+
+- Los textos se escriben **en español** en el código y se marcan con macros de `src/i18n/I18n.hpp`: `_("Texto")` para traducir, `P_("%d vida", "%d vidas", n)` para plurales (`ngettext`) y `N_("Texto")` para textos dentro de arrays o structs, que se traducen después con `_()` al dibujarlos (como los nombres de los niveles).
+- Un comentario `// TRADUCTORES: ...` justo encima de un texto llega al `.pot` como nota para quien traduce (por ejemplo, qué significan `%d` y `%s`).
+- `i18n::inicializar()`, al principio de `main()`, lee el idioma del sistema (`setlocale`) y le indica a gettext dónde están las traducciones (`bindtextdomain`). Los números siguen en formato `C` (`LC_NUMERIC`), para que el español no cambie el punto decimal por coma.
+- Las traducciones compiladas (`.mo`) se buscan primero en `../locale` respecto al ejecutable (`build/locale` con CMake, `locale/` con make), así que se puede jugar sin instalar, y si no, en `/usr/share/locale` (juego instalado).
+- Sin gettext (por ejemplo, Windows sin libintl), el juego compila igual y se ve en español.
+
+| Fichero | Qué es | ¿Se sube? |
+|---|---|---|
+| `po/hombrebomba.pot` | Plantilla con todos los textos, generada con `xgettext` | Sí |
+| `po/en.po`, `po/es.po` | Traducción de cada idioma: la que editan los traductores (a mano o con Poedit) | Sí |
+| `<idioma>/LC_MESSAGES/hombrebomba.mo` | Binario que lee el juego, generado con `msgfmt` | No |
+
+Los `.mo` se compilan solos con el juego (`cmake --build build` o `make`). Hace falta el paquete `gettext` (`sudo apt install gettext`); sin él el juego compila, pero sin traducciones.
+
+### Añadir o cambiar textos
+
+1. Marca el texto nuevo con `_()` en el código.
+2. Regenera la plantilla y actualiza los `.po` (`xgettext` + `msgmerge`):
+   ```bash
+   cmake --build build --target actualizar-traducciones
+   ```
+   Los textos nuevos aparecen en los `.po` sin traducir, y los que han cambiado, marcados como `#, fuzzy` (gettext no los usa hasta que alguien revise la traducción y quite la marca).
+3. Traduce en `po/en.po` los `msgstr` vacíos o `fuzzy`.
+4. Compila y prueba con `LANGUAGE=en`.
+
+### Añadir un idioma
+
+```bash
+msginit --no-translator -i po/hombrebomba.pot -l fr_FR.UTF-8 -o po/fr.po
+```
+
+Después se añade el código (`fr`) a la lista `IDIOMAS` de `po/CMakeLists.txt` (el Makefile coge solo todos los `po/*.po`).
 
 ## Instalar y empaquetar (.deb)
 

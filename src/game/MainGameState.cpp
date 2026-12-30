@@ -6,6 +6,7 @@
 #include <game/ResultadoPartida.hpp>
 #include <game/PantallaUnJugadorState.hpp>
 #include <graphics/EstiloUI.hpp>
+#include <i18n/I18n.hpp>
 #include <cstdlib>
 #include <random>
 
@@ -491,13 +492,13 @@ void MainGameState::abrirPantalla(TipoPantallaUnJugador tipo, int vidasRestantes
 void MainGameState::dibujarHudDosJugadores() const
 {
     const char* estadoJugador1 =
-        jugador1.estaVivo() ? "VIVO" : "ELIMINADO";
+        jugador1.estaVivo() ? _("VIVO") : _("ELIMINADO");
 
     const char* estadoJugador2 =
-        jugador2.estaVivo() ? "VIVO" : "ELIMINADO";
+        jugador2.estaVivo() ? _("VIVO") : _("ELIMINADO");
 
     ui::dibujarTexto(
-        TextFormat("J1: %s", estadoJugador1),
+        TextFormat(_("J1: %s"), estadoJugador1),
         20,
         6,
         20,
@@ -505,7 +506,7 @@ void MainGameState::dibujarHudDosJugadores() const
     );
 
     const char* textoJugador2 =
-        TextFormat("J2: %s", estadoJugador2);
+        TextFormat(_("J2: %s"), estadoJugador2);
 
     int anchoJugador2 = ui::medirTexto(textoJugador2, 20);
 
@@ -519,13 +520,13 @@ void MainGameState::dibujarHudDosJugadores() const
 
     // Mejoras de cada jugador: bombas a la vez, alcance y velocidad.
     ui::dibujarTexto(
-        TextFormat("B%d F%d V%d", jugador1.getMaxBombas(), jugador1.getAlcance(),
+        TextFormat(_("B%d F%d V%d"), jugador1.getMaxBombas(), jugador1.getAlcance(),
                    (int)jugador1.getVelocidad()),
         20, 30, 10, LIGHTGRAY
     );
 
     const char* mejorasJugador2 =
-        TextFormat("B%d F%d V%d", jugador2.getMaxBombas(), jugador2.getAlcance(),
+        TextFormat(_("B%d F%d V%d"), jugador2.getMaxBombas(), jugador2.getAlcance(),
                    (int)jugador2.getVelocidad());
 
     ui::dibujarTexto(
@@ -534,7 +535,7 @@ void MainGameState::dibujarHudDosJugadores() const
         30, 10, LIGHTGRAY
     );
 
-    const char* textoEnemigos = TextFormat("Enemigos: %d", (int)enemigos.size());
+    const char* textoEnemigos = TextFormat(_("Enemigos: %d"), (int)enemigos.size());
     ui::dibujarTexto(
         textoEnemigos,
         ANCHO_VENTANA / 2 - ui::medirTexto(textoEnemigos, 20) / 2,
@@ -547,25 +548,25 @@ void MainGameState::dibujarHudDosJugadores() const
 void MainGameState::dibujarHudUnJugador() const
 {
     ui::dibujarTexto(
-        TextFormat("Vidas: %d", vidas),
+        TextFormat(_("Vidas: %d"), vidas),
         20, 6, 20,
         jugador1.estaVivo() ? BLUE : GRAY
     );
 
     ui::dibujarTexto(
-        TextFormat("B%d F%d V%d", jugador1.getMaxBombas(), jugador1.getAlcance(),
+        TextFormat(_("B%d F%d V%d"), jugador1.getMaxBombas(), jugador1.getAlcance(),
                    (int)jugador1.getVelocidad()),
         20, 30, 10, LIGHTGRAY
     );
 
-    const char* textoNivel = TextFormat("Nivel %d: %s", nivel, getNivel(nivel).nombre);
+    const char* textoNivel = TextFormat(_("Nivel %d: %s"), nivel, _(getNivel(nivel).nombre));
     ui::dibujarTexto(
         textoNivel,
         ANCHO_VENTANA / 2 - ui::medirTexto(textoNivel, 20) / 2,
         14, 20, YELLOW
     );
 
-    const char* textoEnemigos = TextFormat("Enemigos: %d", (int)enemigos.size());
+    const char* textoEnemigos = TextFormat(_("Enemigos: %d"), (int)enemigos.size());
     ui::dibujarTexto(
         textoEnemigos,
         ANCHO_VENTANA - ui::medirTexto(textoEnemigos, 20) - 20,

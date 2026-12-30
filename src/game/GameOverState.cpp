@@ -5,6 +5,7 @@
 #include <game/Constantes.hpp>
 #include <graphics/EstiloUI.hpp>
 #include <graphics/ResourceManager.hpp>
+#include <i18n/I18n.hpp>
 #include <cmath>
 #include <memory>
 
@@ -165,8 +166,8 @@ void GameOverState::render()
     if (ganador == 0) {
         // Empate: los dos caen a la vez. Sin celebración y con tono frío.
         ui::dibujarTinte({ 20, 24, 40, 120 }, 180);
-        ui::dibujarTitulo("EMPATE", 50, 72, tiempo);
-        ui::dibujarTextoSombra("Los dos jugadores han caído a la vez", 136, 22, RAYWHITE);
+        ui::dibujarTitulo(_("EMPATE"), 50, 72, tiempo);
+        ui::dibujarTextoSombra(_("Los dos jugadores han caído a la vez"), 136, 22, RAYWHITE);
 
         constexpr float ALTO = 80.0f;
         dibujarBloquePodio(xJ1, ALTO, "=", { 110, 116, 140, 255 }, { 50, 54, 72, 255 });
@@ -180,8 +181,8 @@ void GameOverState::render()
         ui::dibujarConfeti(tiempo);
 
         const bool ganaJ1 = ganador == 1;
-        ui::dibujarTitulo(ganaJ1 ? "GANA EL JUGADOR 1" : "GANA EL JUGADOR 2", 50, 52, tiempo);
-        ui::dibujarTextoSombra("El último jugador en pie", 124, 22,
+        ui::dibujarTitulo(ganaJ1 ? _("GANA EL JUGADOR 1") : _("GANA EL JUGADOR 2"), 50, 52, tiempo);
+        ui::dibujarTextoSombra(_("El último jugador en pie"), 124, 22,
                                ganaJ1 ? COLOR_J1 : COLOR_J2);
 
         constexpr float ALTO_GANADOR = 120.0f;
@@ -207,12 +208,12 @@ void GameOverState::render()
                       tiempo);
     }
 
-    dibujarNombre("JUGADOR 1", xJ1, COLOR_J1);
-    dibujarNombre("JUGADOR 2", xJ2, COLOR_J2);
+    dibujarNombre(_("JUGADOR 1"), xJ1, COLOR_J1);
+    dibujarNombre(_("JUGADOR 2"), xJ2, COLOR_J2);
 
-    ui::dibujarBoton("Jugar de nuevo", 534, 300.0f, 50.0f, opcion == 0, tiempo);
-    ui::dibujarBoton("Volver al menú", 598, 300.0f, 50.0f, opcion == 1, tiempo);
-    ui::dibujarTextoSombra("Flechas y ENTER, RETROCESO para volver al menú",
+    ui::dibujarBoton(_("Jugar de nuevo"), 534, 300.0f, 50.0f, opcion == 0, tiempo);
+    ui::dibujarBoton(_("Volver al menú"), 598, 300.0f, 50.0f, opcion == 1, tiempo);
+    ui::dibujarTextoSombra(_("Flechas y ENTER, RETROCESO para volver al menú"),
                            ALTO_VENTANA - 32, 18, LIGHTGRAY);
 
     EndDrawing();
