@@ -24,6 +24,9 @@ if (NOT raylib_FOUND)
     FetchContent_MakeAvailable(raylib)
 endif()
 
+# Activa CTest: sin esto se ignoran los add_test() de tests/CMakeLists.txt
+enable_testing()
+
 add_subdirectory(src)
 add_subdirectory(tests)
 
